@@ -1,9 +1,9 @@
 {
-  "accuracy": 0.9996986985206604,
+  "accuracy": 0.9997915625572205,
   "precision": 1.0,
-  "recall": 1.0,
-  "f1": 1.0,
-  "type_accuracy": 0.9989734888076782,
+  "recall": 0.9999387442572741,
+  "f1": 0.9999693711905417,
+  "type_accuracy": 0.9994180202484131,
   "parameters": 404684,
   "vocabulary_size": 4096,
   "training_examples": 210000,
@@ -23,5 +23,5 @@
     "EMOTION",
     "OTHER"
   ],
-  "seconds": 43.78438975000063
+  "seconds": 50.27954370899897
 }

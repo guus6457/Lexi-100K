@@ -1,14 +1,14 @@
 {
   "summary": {
-    "cases": 80,
+    "cases": 86,
     "threshold": 0.75,
-    "precision": 0.9912280701754386,
+    "precision": 0.9923664122137404,
     "recall": 1.0,
-    "f1": 0.9955947136563876,
-    "sentence_exact_accuracy": 0.9875,
+    "f1": 0.9961685823754789,
+    "sentence_exact_accuracy": 0.9883720930232558,
     "primary_accuracy": 1.0,
-    "type_accuracy": 0.9823008849557522,
-    "true_positives": 113,
+    "type_accuracy": 0.9769230769230769,
+    "true_positives": 130,
     "false_positives": 1,
     "false_negatives": 0
   },
@@ -83,6 +83,46 @@
       "recall": 1.0,
       "exact_accuracy": 1.0
     },
+    "multiword_animal": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "cases": 1,
+      "exact": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "multiword_food": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "cases": 1,
+      "exact": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "multiword_game": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "cases": 1,
+      "exact": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "multiword_place": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "cases": 1,
+      "exact": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
     "negative": {
       "tp": 0,
       "fp": 1,
@@ -109,6 +149,16 @@
       "fn": 0,
       "cases": 8,
       "exact": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "person_ood": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "cases": 2,
+      "exact": 2,
       "precision": 1.0,
       "recall": 1.0,
       "exact_accuracy": 1.0
@@ -146,7 +196,7 @@
         {
           "word": "moment",
           "type": "OTHER",
-          "score": 0.9986
+          "score": 0.9999
         },
         {
           "word": "please",

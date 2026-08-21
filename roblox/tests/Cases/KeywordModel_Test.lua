@@ -27,6 +27,27 @@ return function(t)
 		expect.equal(result.keywords[2].normalized, "park")
 	end)
 
+	-- Adjacent tokens with one entity type are exposed as one consumer-facing span.
+	t.test("merges a multi-word place", function()
+		local result = KeywordModel.analyze("we will visit new york tomorrow")
+		expect.equal(#result.keywords, 2)
+		expect.equal(result.keywords[1].normalized, "new york")
+		expect.equal(result.keywords[1].type, "PLACE")
+		expect.equal(result.keywords[1].word, "new york")
+	end)
+
+	-- Guus is deliberately absent from training; casing and context must identify it.
+	t.test("recognizes an unseen capitalized person from context", function()
+		local result = KeywordModel.analyze("Guus played Roblox with Riley on Friday", 0.75)
+		local found = false
+		for _, keyword in ipairs(result.keywords) do
+			if keyword.word == "Guus" and keyword.type == "PERSON" then
+				found = true
+			end
+		end
+		expect.equal(found, true)
+	end)
+
 	-- Empty input is valid and produces an empty result.
 	t.test("handles empty input", function()
 		local result = KeywordModel.analyze("")

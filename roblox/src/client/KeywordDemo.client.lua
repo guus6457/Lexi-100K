@@ -2,6 +2,9 @@
 -- Lexi v2 UI built with Roblox Foundation, React, ReactRoblox, and BuilderIcons.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local Packages = ReplicatedStorage:WaitForChild("Packages")
 local BuilderIcons = require(Packages:WaitForChild("BuilderIcons"))
@@ -68,7 +71,7 @@ local RANDOM_EXAMPLES = {
 	"Sam brought tacos to London yesterday",
 	"Jordan found cake at the beach this morning",
 	"Riley shared pasta with Alex on Friday",
-	"Taylor bought sushi near Amsterdam tonight",
+	"Taylor bought sushi near New York tonight",
 	"Casey ate a burger in Tokyo yesterday",
 	"Morgan baked cookies for Jamie today",
 	"Avery found an apple at school this afternoon",
@@ -152,6 +155,39 @@ local function escapeRichText(value: string): string
 	return escaped
 end
 
+local function prettyJson(value: any, depth: number?): string
+	local level = depth or 0
+	local valueType = type(value)
+	if valueType == "string" then
+		return HttpService:JSONEncode(value)
+	elseif valueType == "number" or valueType == "boolean" then
+		return tostring(value)
+	elseif valueType ~= "table" then
+		return "null"
+	end
+
+	local indent = string.rep("  ", level)
+	local childIndent = string.rep("  ", level + 1)
+	local isArray = #value > 0
+	local pieces = {}
+	if isArray then
+		for _, child in ipairs(value) do
+			table.insert(pieces, childIndent .. prettyJson(child, level + 1))
+		end
+		return if #pieces == 0 then "[]" else "[\n" .. table.concat(pieces, ",\n") .. "\n" .. indent .. "]"
+	end
+
+	local keys = {}
+	for key in pairs(value) do
+		table.insert(keys, tostring(key))
+	end
+	table.sort(keys)
+	for _, key in ipairs(keys) do
+		table.insert(pieces, childIndent .. HttpService:JSONEncode(key) .. ": " .. prettyJson(value[key], level + 1))
+	end
+	return if #pieces == 0 then "{}" else "{\n" .. table.concat(pieces, ",\n") .. "\n" .. indent .. "}"
+end
+
 local function supportedKeywords(keywords: {Keyword}?): {Keyword}
 	local result = {}
 	for _, keyword in ipairs(keywords or {}) do
@@ -191,7 +227,53 @@ local function KeywordNode(props: {
 	local keyword = props.keyword
 	local categoryColor = ENTITY_COLORS[keyword.type]
 	local hovered, setHovered = React.useState(false)
+	local groupRef = React.useRef(nil :: CanvasGroup?)
+	local scaleRef = React.useRef(nil :: UIScale?)
+	local selectionReady = React.useRef(false)
 	local confidence = math.clamp(math.floor(keyword.typeConfidence * 100 + 0.5), 0, 100)
+
+	React.useEffect(function()
+		local alive = true
+		local tween: Tween? = nil
+		task.delay((props.layoutOrder - 1) * 0.045, function()
+			if not alive or not groupRef.current or not scaleRef.current then return end
+			tween = TweenService:Create(
+				groupRef.current,
+				TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ GroupTransparency = 0 }
+			)
+			local scaleTween = TweenService:Create(
+				scaleRef.current,
+				TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+				{ Scale = 1 }
+			)
+			tween:Play()
+			scaleTween:Play()
+		end)
+		return function()
+			alive = false
+			if tween then tween:Cancel() end
+		end
+	end, {})
+
+	React.useEffect(function()
+		if not selectionReady.current then
+			selectionReady.current = true
+			return
+		end
+		local scale = scaleRef.current
+		if not scale then return end
+		scale.Scale = if props.selected then 0.965 else 1.025
+		local tween = TweenService:Create(
+			scale,
+			TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+			{ Scale = 1 }
+		)
+		tween:Play()
+		return function()
+			tween:Cancel()
+		end
+	end, { props.selected })
 
 	local function onStateChanged(state)
 		setHovered(
@@ -202,47 +284,224 @@ local function KeywordNode(props: {
 		)
 	end
 
-	return React.createElement(View, {
+	return React.createElement("CanvasGroup", {
 		LayoutOrder = props.layoutOrder,
 		Size = UDim2.new(0.5, -6, 0, 54),
-		backgroundStyle = colorStyle(categoryColor, if props.selected then 0.68 elseif hovered then 0.76 else 0.88),
-		cornerRadius = UDim.new(0, 10),
-		stroke = {
-			Color = categoryColor,
-			Thickness = if hovered or props.selected then 2 else 1,
-			Transparency = if hovered or props.selected then 0.05 else 0.45,
-		},
-		padding = {
-			left = UDim.new(0, 12),
-			right = UDim.new(0, 12),
-			top = UDim.new(0, 7),
-			bottom = UDim.new(0, 7),
-		},
-		layout = {
-			FillDirection = Enum.FillDirection.Vertical,
-			Padding = UDim.new(0, 2),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		},
-		selection = { Selectable = true },
-		onStateChanged = onStateChanged,
-		onActivated = props.onActivated,
-		testId = `--lexi-keyword-{string.lower(keyword.type)}`,
+		BackgroundTransparency = 1,
+		GroupTransparency = 1,
+		ref = groupRef,
 	}, {
-		Word = React.createElement(Text, {
-			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, 18),
-			Text = keyword.word,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			fontStyle = fontStyle(15),
-			textStyle = colorStyle(CORE_TEXT),
+		Scale = React.createElement("UIScale", {
+			Scale = 0.94,
+			ref = scaleRef,
 		}),
-		Metadata = React.createElement(Text, {
-			LayoutOrder = 2,
-			Size = UDim2.new(1, 0, 0, 15),
-			Text = string.format("%s  ·  %d%%", keyword.type, confidence),
+		Card = React.createElement(View, {
+			Position = UDim2.fromOffset(1, 1),
+			Size = UDim2.new(1, -2, 1, -2),
+			backgroundStyle = colorStyle(categoryColor, if props.selected then 0.68 elseif hovered then 0.76 else 0.88),
+			cornerRadius = UDim.new(0, 10),
+			stroke = {
+				Color = categoryColor,
+				Thickness = if hovered or props.selected then 2 else 1,
+				Transparency = if hovered or props.selected then 0.05 else 0.45,
+			},
+			padding = {
+				left = UDim.new(0, 12),
+				right = UDim.new(0, 12),
+				top = UDim.new(0, 7),
+				bottom = UDim.new(0, 7),
+			},
+			layout = {
+				FillDirection = Enum.FillDirection.Vertical,
+				Padding = UDim.new(0, 2),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			},
+			selection = { Selectable = true },
+			onStateChanged = onStateChanged,
+			onActivated = props.onActivated,
+			testId = `--lexi-keyword-{string.lower(keyword.type)}`,
+		}, {
+			Word = React.createElement(Text, {
+				LayoutOrder = 1,
+				Size = UDim2.new(1, 0, 0, 18),
+				Text = keyword.word,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				fontStyle = fontStyle(15),
+				textStyle = colorStyle(CORE_TEXT),
+			}),
+			Metadata = React.createElement(Text, {
+				LayoutOrder = 2,
+				Size = UDim2.new(1, 0, 0, 15),
+				Text = string.format("%s  ·  %d%%", keyword.type, confidence),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				fontStyle = fontStyle(12),
+				textStyle = colorStyle(categoryColor),
+			}),
+		}),
+	})
+end
+
+local function AnimatedAnalysisText(props: {text: string, animationKey: string, isError: boolean}): React.ReactElement
+	local groupRef = React.useRef(nil :: CanvasGroup?)
+
+	React.useEffect(function()
+		local group = groupRef.current
+		if not group then return end
+		group.GroupTransparency = 1
+		local tween = TweenService:Create(
+			group,
+			TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ GroupTransparency = 0 }
+		)
+		tween:Play()
+		return function()
+			tween:Cancel()
+		end
+	end, { props.animationKey })
+
+	return React.createElement("CanvasGroup", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		GroupTransparency = 1,
+		ref = groupRef,
+	}, {
+		Text = React.createElement(Text, {
+			Size = UDim2.fromScale(1, 1),
+			Text = props.text,
+			RichText = true,
+			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			fontStyle = fontStyle(12),
-			textStyle = colorStyle(categoryColor),
+			TextYAlignment = Enum.TextYAlignment.Center,
+			fontStyle = fontStyle(16),
+			textStyle = colorStyle(if props.isError then Color3.fromHex("#FF6B6B") else CORE_TEXT),
+		}),
+	})
+end
+
+local function RawResponseModal(props: {rawText: string, onDismiss: () -> ()}): React.ReactElement
+	local overlayRef = React.useRef(nil :: CanvasGroup?)
+	local panelRef = React.useRef(nil :: CanvasGroup?)
+	local closing = React.useRef(false)
+
+	React.useEffect(function()
+		local overlay = overlayRef.current
+		local panel = panelRef.current
+		if not overlay or not panel then return end
+		overlay.GroupTransparency = 1
+		panel.Position = UDim2.fromScale(0.5, 0.53)
+		TweenService:Create(overlay, TweenInfo.new(0.2), { GroupTransparency = 0 }):Play()
+		TweenService:Create(
+			panel,
+			TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+			{ Position = UDim2.fromScale(0.5, 0.5) }
+		):Play()
+	end, {})
+
+	local dismiss = function()
+		if closing.current then return end
+		closing.current = true
+		local overlay = overlayRef.current
+		local panel = panelRef.current
+		if overlay then
+			TweenService:Create(overlay, TweenInfo.new(0.17), { GroupTransparency = 1 }):Play()
+		end
+		if panel then
+			TweenService:Create(
+				panel,
+				TweenInfo.new(0.17, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ Position = UDim2.fromScale(0.5, 0.53) }
+			):Play()
+		end
+		task.delay(0.18, props.onDismiss)
+	end
+
+	return React.createElement("CanvasGroup", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.32,
+		GroupTransparency = 1,
+		ZIndex = 100,
+		ref = overlayRef,
+	}, {
+		PanelMotion = React.createElement("CanvasGroup", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.53),
+			Size = UDim2.new(0.82, 0, 0, 470),
+			BackgroundTransparency = 1,
+			ZIndex = 101,
+			ref = panelRef,
+		}, {
+			Constraint = React.createElement("UISizeConstraint", {
+				MinSize = Vector2.new(340, 420),
+				MaxSize = Vector2.new(620, 470),
+			}),
+			Panel = React.createElement(View, {
+				Size = UDim2.fromScale(1, 1),
+				backgroundStyle = colorStyle(CORE_BACKGROUND, 0.04),
+				cornerRadius = UDim.new(0, 12),
+				stroke = { Color = CORE_BORDER, Thickness = 1, Transparency = 0.05 },
+				padding = 20,
+				layout = {
+					FillDirection = Enum.FillDirection.Vertical,
+					Padding = UDim.new(0, 12),
+					SortOrder = Enum.SortOrder.LayoutOrder,
+				},
+			}, {
+				Title = React.createElement(Text, {
+					LayoutOrder = 1,
+					Size = UDim2.new(1, 0, 0, 26),
+					Text = "Raw server response",
+					TextXAlignment = Enum.TextXAlignment.Left,
+					fontStyle = fontStyle(21),
+					textStyle = colorStyle(CORE_TEXT),
+				}),
+				Subtitle = React.createElement(Text, {
+					LayoutOrder = 2,
+					Size = UDim2.new(1, 0, 0, 18),
+					Text = "Developer view · returned directly by the Roblox server",
+					TextXAlignment = Enum.TextXAlignment.Left,
+					fontStyle = fontStyle(13),
+					textStyle = colorStyle(CORE_MUTED),
+				}),
+				Code = React.createElement("ScrollingFrame", {
+					LayoutOrder = 3,
+					Size = UDim2.new(1, 0, 1, -126),
+					AutomaticCanvasSize = Enum.AutomaticSize.XY,
+					BackgroundColor3 = Color3.fromHex("#111314"),
+					BackgroundTransparency = 0.05,
+					BorderSizePixel = 0,
+					CanvasSize = UDim2.fromOffset(0, 0),
+					ScrollBarImageColor3 = CORE_BLUE,
+					ScrollBarThickness = 4,
+				}, {
+					Corner = React.createElement("UICorner", { CornerRadius = UDim.new(0, 8) }),
+					Padding = React.createElement("UIPadding", {
+						PaddingBottom = UDim.new(0, 14),
+						PaddingLeft = UDim.new(0, 14),
+						PaddingRight = UDim.new(0, 14),
+						PaddingTop = UDim.new(0, 14),
+					}),
+					Text = React.createElement("TextLabel", {
+						AutomaticSize = Enum.AutomaticSize.XY,
+						BackgroundTransparency = 1,
+						Font = Enum.Font.RobotoMono,
+						Text = props.rawText,
+						TextColor3 = Color3.fromHex("#D7E7F0"),
+						TextSize = 13,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextYAlignment = Enum.TextYAlignment.Top,
+					}),
+				}),
+				Okay = React.createElement(Button, {
+					LayoutOrder = 4,
+					text = "Okay",
+					size = InputSize.Large,
+					variant = ButtonVariant.Emphasis,
+					width = UDim.new(1, 0),
+					onActivated = dismiss,
+					testId = "--lexi-raw-okay",
+				}),
+			}),
 		}),
 	})
 end
@@ -251,10 +510,42 @@ local function App(): React.ReactElement?
 	local inputText, setInputText = React.useState("Alex ate sushi in Tokyo tonight")
 	local analysis, setAnalysis = React.useState(nil :: Analysis?)
 	local selectedKeyword, setSelectedKeyword = React.useState(nil :: Keyword?)
+	local rawModalOpen, setRawModalOpen = React.useState(false)
+	local analysisVersion, setAnalysisVersion = React.useState(0)
+	local viewportWidth, setViewportWidth = React.useState(
+		if Workspace.CurrentCamera then Workspace.CurrentCamera.ViewportSize.X else 0
+	)
 	local errorText, setErrorText = React.useState(nil :: string?)
 	local isLoading, setIsLoading = React.useState(false)
 
 	local trackedKeywords = supportedKeywords(if analysis then analysis.keywords else nil)
+	local entityColumns = if viewportWidth >= 760 then 3 else 2
+
+	React.useEffect(function()
+		local viewportConnection: RBXScriptConnection? = nil
+		local cameraConnection: RBXScriptConnection? = nil
+
+		local function watchCamera()
+			if viewportConnection then viewportConnection:Disconnect() end
+			local camera = Workspace.CurrentCamera
+			if not camera then
+				setViewportWidth(0)
+				return
+			end
+			local function updateWidth()
+				setViewportWidth(camera.ViewportSize.X)
+			end
+			updateWidth()
+			viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateWidth)
+		end
+
+		watchCamera()
+		cameraConnection = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+		return function()
+			if viewportConnection then viewportConnection:Disconnect() end
+			if cameraConnection then cameraConnection:Disconnect() end
+		end
+	end, {})
 
 	local randomize = React.useCallback(function()
 		local nextText = inputText
@@ -268,6 +559,7 @@ local function App(): React.ReactElement?
 		setInputText(nextText)
 		setAnalysis(nil)
 		setSelectedKeyword(nil)
+		setRawModalOpen(false)
 		setErrorText(nil)
 	end, { inputText })
 
@@ -289,6 +581,7 @@ local function App(): React.ReactElement?
 				setErrorText(`Server response: {tostring(result.error)}`)
 			else
 				setAnalysis(result :: Analysis)
+				setAnalysisVersion(os.clock())
 			end
 			setIsLoading(false)
 		end)
@@ -323,6 +616,12 @@ local function App(): React.ReactElement?
 			)
 		end
 	end
+	local resultAnimationKey = string.format(
+		"%.6f:%s",
+		analysisVersion,
+		if selectedKeyword then selectedKeyword.word else "none"
+	)
+	local rawResponseText = if analysis then prettyJson(analysis) else "{}"
 
 	return React.createElement("ScreenGui", {
 		Name = "LexiDemo",
@@ -349,7 +648,7 @@ local function App(): React.ReactElement?
 				padding = 24,
 				layout = {
 					FillDirection = Enum.FillDirection.Vertical,
-					Padding = UDim.new(0, 12),
+					Padding = UDim.new(0, 10),
 					SortOrder = Enum.SortOrder.LayoutOrder,
 				},
 				sizeConstraint = {
@@ -428,13 +727,35 @@ local function App(): React.ReactElement?
 					onActivated = submit,
 					testId = "--lexi-analyze",
 				}),
-				AnalysisLabel = React.createElement(Text, {
+				AnalysisHeader = React.createElement(View, {
 					LayoutOrder = 5,
-					Size = UDim2.new(1, 0, 0, 18),
-					Text = "ANALYSIS",
-					TextXAlignment = Enum.TextXAlignment.Left,
-					fontStyle = fontStyle(12),
-					textStyle = colorStyle(CORE_MUTED),
+					Size = UDim2.new(1, 0, 0, 32),
+					layout = {
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+					},
+				}, {
+					Label = React.createElement(Text, {
+						LayoutOrder = 1,
+						AutomaticSize = Enum.AutomaticSize.XY,
+						Text = "ANALYSIS",
+						TextXAlignment = Enum.TextXAlignment.Left,
+						fontStyle = fontStyle(12),
+						textStyle = colorStyle(CORE_MUTED),
+					}),
+					Raw = React.createElement(Button, {
+						LayoutOrder = 2,
+						text = "View raw response",
+						size = InputSize.Small,
+						width = UDim.new(0, 146),
+						isDisabled = analysis == nil,
+						onActivated = function()
+							setRawModalOpen(true)
+						end,
+						testId = "--lexi-raw-open",
+					}),
 				}),
 				Output = React.createElement(View, {
 					LayoutOrder = 6,
@@ -444,15 +765,10 @@ local function App(): React.ReactElement?
 					stroke = { Color = CORE_BORDER, Thickness = 1, Transparency = 0.3 },
 					padding = { left = UDim.new(0, 14), right = UDim.new(0, 14) },
 				}, {
-					Text = React.createElement(Text, {
-						Size = UDim2.fromScale(1, 1),
-						Text = resultText,
-						RichText = true,
-						TextWrapped = true,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextYAlignment = Enum.TextYAlignment.Center,
-						fontStyle = fontStyle(16),
-						textStyle = colorStyle(if errorText then Color3.fromHex("#FF6B6B") else CORE_TEXT),
+					Content = React.createElement(AnimatedAnalysisText, {
+						text = resultText,
+						animationKey = resultAnimationKey,
+						isError = errorText ~= nil,
 					}),
 				}),
 				EntitiesLabel = React.createElement(Text, {
@@ -479,12 +795,18 @@ local function App(): React.ReactElement?
 						CanvasSize = UDim2.fromOffset(0, 0),
 						ScrollBarImageColor3 = CORE_MUTED,
 						ScrollBarImageTransparency = 0.35,
-						ScrollBarThickness = 4,
+						ScrollBarThickness = 3,
 						ScrollingDirection = Enum.ScrollingDirection.Y,
+						VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 					}, {
 						Grid = React.createElement("UIGridLayout", {
 							CellPadding = UDim2.fromOffset(10, 10),
-							CellSize = UDim2.new(0.5, -7, 0, 54),
+							CellSize = UDim2.new(
+								1 / entityColumns,
+								if entityColumns == 3 then -8 else -7,
+								0,
+								54
+							),
 							SortOrder = Enum.SortOrder.LayoutOrder,
 						}),
 						Nodes = React.createElement(React.Fragment, nil, keywordNodes),
@@ -504,6 +826,12 @@ local function App(): React.ReactElement?
 				}),
 			}),
 		}),
+		RawModal = if rawModalOpen then React.createElement(RawResponseModal, {
+			rawText = rawResponseText,
+			onDismiss = function()
+				setRawModalOpen(false)
+			end,
+		}) else nil,
 	})
 end
 

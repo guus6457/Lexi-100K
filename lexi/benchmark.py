@@ -13,6 +13,7 @@ from .benchmark_cases import CASES, BenchmarkCase
 from .data import Example, keyword_label
 from .model import KeywordTagger, ModelConfig, encode_examples
 from .schema import LABELS, LABEL_TO_ID
+from .spans import OPEN_PERSON_CONFIDENCE, is_open_person_candidate
 from .tokenization import tokenize
 
 
@@ -27,7 +28,10 @@ def evaluate(model_path: Path, threshold: float = 0.5) -> dict[str, object]:
     for case in CASES:
         tokens = tuple(tokenize(case.text, config.max_tokens))
         expected = set(case.keywords)
-        labels = tuple(keyword_label(token.normalized, expected) for token in tokens)
+        expected_types = dict(zip(case.keywords, case.types, strict=True)) if case.types else None
+        labels = tuple(
+            keyword_label(token.normalized, expected, expected_types) for token in tokens
+        )
         examples.append(Example(case.text, tokens, labels))
     word_ids, ngram_ids, labels, mask = encode_examples(
         examples, checkpoint["vocabulary"], config
@@ -36,6 +40,17 @@ def evaluate(model_path: Path, threshold: float = 0.5) -> dict[str, object]:
         probabilities = torch.softmax(model(word_ids, ngram_ids), dim=-1)
     predicted_labels = torch.argmax(probabilities, dim=-1)
     scores = 1.0 - probabilities[..., LABEL_TO_ID["O"]]
+    for row, example in enumerate(examples):
+        for column, _ in enumerate(example.tokens):
+            if (
+                int(predicted_labels[row, column])
+                in {LABEL_TO_ID["O"], LABEL_TO_ID["OTHER"]}
+                and is_open_person_candidate(
+                    example.tokens, column, checkpoint["vocabulary"]
+                )
+            ):
+                predicted_labels[row, column] = LABEL_TO_ID["PERSON"]
+                scores[row, column] = OPEN_PERSON_CONFIDENCE
 
     totals = {
         "tp": 0, "fp": 0, "fn": 0, "exact": 0, "primary": 0,

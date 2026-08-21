@@ -10,6 +10,7 @@ class BenchmarkCase:
     category: str
     text: str
     keywords: tuple[str, ...]
+    types: tuple[str, ...] = ()
 
 
 CASES: tuple[BenchmarkCase, ...] = (
@@ -44,6 +45,7 @@ CASES: tuple[BenchmarkCase, ...] = (
     BenchmarkCase("place_time", "tokyo looks beautiful at midnight", ("tokyo", "midnight")),
     BenchmarkCase("place_ood", "meet me at the museum tomorrow", ("museum", "tomorrow")),
     BenchmarkCase("place_ood", "we visited berlin on monday", ("berlin", "monday")),
+    BenchmarkCase("multiword_place", "we will visit new york tomorrow", ("new", "york", "tomorrow")),
 
     BenchmarkCase("person", "alex sent me a message", ("alex",)),
     BenchmarkCase("person", "where did jordan go", ("jordan",)),
@@ -53,6 +55,17 @@ CASES: tuple[BenchmarkCase, ...] = (
     BenchmarkCase("person", "this gift is for quinn", ("quinn",)),
     BenchmarkCase("person", "cameron found my phone", ("cameron", "phone")),
     BenchmarkCase("person", "avery and morgan are playing", ("avery", "morgan")),
+    # These Dutch names are held out of training: they test context, not a name lookup table.
+    BenchmarkCase(
+        "person_ood", "Guus played Roblox with Riley on Friday",
+        ("guus", "roblox", "riley", "friday"),
+        ("PERSON", "GAME", "PERSON", "TIME"),
+    ),
+    BenchmarkCase(
+        "person_ood", "Thijs is playing Minecraft with Sanne",
+        ("thijs", "minecraft", "sanne"),
+        ("PERSON", "GAME", "PERSON"),
+    ),
 
     BenchmarkCase("object_item", "my keyboard stopped working", ("keyboard",)),
     BenchmarkCase("object_item", "where are the headphones", ("headphones",)),
@@ -73,6 +86,7 @@ CASES: tuple[BenchmarkCase, ...] = (
     BenchmarkCase("animal", "a fox ran through the park", ("fox", "park")),
     BenchmarkCase("animal", "the turtle moved slowly", ("turtle",)),
     BenchmarkCase("animal_ood", "my ferret is sleeping", ("ferret",)),
+    BenchmarkCase("multiword_animal", "look at that polar bear", ("polar", "bear")),
 
     BenchmarkCase("activity_emotion", "coding makes me happy", ("coding", "happy")),
     BenchmarkCase("activity_emotion", "i feel really confused", ("confused",)),
@@ -91,6 +105,8 @@ CASES: tuple[BenchmarkCase, ...] = (
     BenchmarkCase("mixed", "i lost my ticket near the stadium", ("ticket", "stadium")),
     BenchmarkCase("mixed", "quinn bought sushi at the mall", ("quinn", "sushi", "mall")),
     BenchmarkCase("mixed", "after running i felt tired", ("running", "tired")),
+    BenchmarkCase("multiword_food", "do you want ice cream", ("ice", "cream")),
+    BenchmarkCase("multiword_game", "want to join tower of hell", ("tower", "of", "hell")),
 
     # Conversational glue should not become a keyword.
     BenchmarkCase("negative", "how are you doing", ()),

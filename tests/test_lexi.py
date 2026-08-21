@@ -11,7 +11,8 @@ from lexi.data import build_vocabulary, generate_examples
 from lexi.benchmark_cases import CASES
 from lexi.export_luau import dequantize, export_model, quantize_symmetric
 from lexi.model import KeywordTagger, ModelConfig, encode_examples
-from lexi.schema import LABELS
+from lexi.schema import LABELS, LABEL_TO_ID
+from lexi.spans import TaggedToken, is_open_person_candidate, merge_keyword_spans
 from lexi.tokenization import character_ngrams, fnv1a_32, ngram_bucket_ids, tokenize
 
 
@@ -41,6 +42,15 @@ class DataAndModelTests(unittest.TestCase):
         self.assertTrue(all(len(example.tokens) == len(example.labels) for example in examples))
         self.assertGreater(sum(sum(example.labels) for example in examples), 0)
 
+    def test_multiword_slots_label_every_token(self) -> None:
+        examples = generate_examples(5_000, 73)
+        example = next(item for item in examples if "new york" in item.text)
+        labels = {
+            token.normalized: label for token, label in zip(example.tokens, example.labels, strict=True)
+        }
+        self.assertEqual(labels["new"], LABEL_TO_ID["PLACE"])
+        self.assertEqual(labels["york"], LABEL_TO_ID["PLACE"])
+
     def test_generation_is_deterministic(self) -> None:
         self.assertEqual(generate_examples(50, 42), generate_examples(50, 42))
 
@@ -59,6 +69,29 @@ class DataAndModelTests(unittest.TestCase):
         quantized, scale = quantize_symmetric(values)
         restored = dequantize(quantized, scale)
         self.assertLessEqual(float(np.max(np.abs(restored - values.numpy()))), scale / 2 + 1e-6)
+
+    def test_merges_adjacent_entity_tokens_into_a_span(self) -> None:
+        text = "visit New York tomorrow"
+        tokens = tokenize(text)
+        tagged = [
+            TaggedToken(tokens[0], "O", 0.1, 0.9),
+            TaggedToken(tokens[1], "PLACE", 0.98, 0.97),
+            TaggedToken(tokens[2], "PLACE", 0.96, 0.95),
+            TaggedToken(tokens[3], "TIME", 0.99, 0.98),
+        ]
+        spans = merge_keyword_spans(text, tagged, threshold=0.75)
+        self.assertEqual([span.text for span in spans], ["New York", "tomorrow"])
+        self.assertEqual(spans[0].normalized, "new york")
+        self.assertEqual((spans[0].start, spans[0].finish), (6, 14))
+
+    def test_open_person_fallback_uses_context_not_a_name_list(self) -> None:
+        vocabulary = {"played": 2, "roblox": 3, "banana": 4, "is": 5, "wrong": 6}
+        guus = tokenize("Guus played Roblox")
+        ordinary = tokenize("Something is wrong")
+        known_entity = tokenize("Banana played Roblox")
+        self.assertTrue(is_open_person_candidate(guus, 0, vocabulary))
+        self.assertFalse(is_open_person_candidate(ordinary, 0, vocabulary))
+        self.assertFalse(is_open_person_candidate(known_entity, 0, vocabulary))
 
     def test_export_assembles_large_tensors_without_concat_expression(self) -> None:
         examples = generate_examples(4, 12)

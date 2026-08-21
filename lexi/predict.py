@@ -10,6 +10,12 @@ import torch
 from .data import Example
 from .model import KeywordTagger, ModelConfig, encode_examples
 from .schema import LABELS, LABEL_TO_ID
+from .spans import (
+    OPEN_PERSON_CONFIDENCE,
+    TaggedToken,
+    is_open_person_candidate,
+    merge_keyword_spans,
+)
 from .tokenization import tokenize
 
 
@@ -28,20 +34,32 @@ def main() -> None:
     words, ngrams, _, mask = encode_examples([example], checkpoint["vocabulary"], config)
     with torch.no_grad():
         probabilities = torch.softmax(model(words, ngrams), dim=-1)[0]
-    ranked = sorted(
-        (
-            (
-                token.text,
-                LABELS[int(torch.argmax(probabilities[index]))],
-                1.0 - float(probabilities[index, LABEL_TO_ID["O"]]),
+    tagged = []
+    for index, token in enumerate(tokens):
+        label_index = int(torch.argmax(probabilities[index]))
+        fallback_person = (
+            label_index in {LABEL_TO_ID["O"], LABEL_TO_ID["OTHER"]}
+            and is_open_person_candidate(tokens, index, checkpoint["vocabulary"])
+        )
+        tagged.append(
+            TaggedToken(
+                token=token,
+                label="PERSON" if fallback_person else LABELS[label_index],
+                score=(
+                    OPEN_PERSON_CONFIDENCE
+                    if fallback_person
+                    else 1.0 - float(probabilities[index, LABEL_TO_ID["O"]])
+                ),
+                confidence=(
+                    OPEN_PERSON_CONFIDENCE
+                    if fallback_person
+                    else float(probabilities[index, label_index])
+                ),
             )
-            for index, token in enumerate(tokens)
-        ),
-        key=lambda item: item[2],
-        reverse=True,
-    )
-    for word, label, score in ranked:
-        print(f"{word:20s} {label:10s} {score:.4f}")
+        )
+    spans = sorted(merge_keyword_spans(args.text, tagged), key=lambda span: span.score, reverse=True)
+    for span in spans:
+        print(f"{span.text:20s} {span.label:10s} {span.score:.4f}")
 
 
 if __name__ == "__main__":

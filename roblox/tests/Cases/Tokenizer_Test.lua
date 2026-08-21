@@ -17,9 +17,18 @@ return function(t)
 		expect.equal(Tokenizer.hash("^ba"), 1690973608)
 	end)
 
+	-- Curly contractions normalize exactly like Python and keep UTF-8 byte offsets.
+	t.test("normalizes curly apostrophes", function()
+		local tokens = Tokenizer.tokenize("I’m ready")
+		expect.equal(#tokens, 2)
+		expect.equal(tokens[1].text, "I’m")
+		expect.equal(tokens[1].normalized, "i'm")
+		expect.equal(tokens[1].start, 1)
+		expect.equal(tokens[1].finish, 5)
+	end)
+
 	-- Empty and punctuation-only text contains no tokens.
 	t.test("handles empty content", function()
 		expect.equal(#Tokenizer.tokenize("... !!!"), 0)
 	end)
 end
-
