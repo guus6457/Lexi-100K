@@ -80,7 +80,9 @@ ReactRoblox and Roblox's uploaded `FoundationProvider` Dark theme. It uses Found
 Its tracked entity nodes display all model categories: `FOOD`, `GAME`, `ANIMAL`, `PERSON`,
 `PLACE`, `TIME`, `OBJECT`, `ITEM`, `ACTIVITY`, `EMOTION`, and `OTHER`. Each has a semantic
 color, explicit type, percentage confidence, and interactive focus state. Selecting a node shows
-its word, category, confidence, and character span in the analysis panel.
+its word, category, confidence, and character span in the analysis panel. Analysis text and entity
+nodes animate into place, selected nodes use a short scale response, and the developer-only raw
+response button opens the complete server result in a scrollable Foundation modal.
 Ordinary sentences receive the Foundation “No keywords found” state.
 
 The client expects `Foundation`, `React`, `ReactRoblox`, and `BuilderIcons` package aliases under
