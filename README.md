@@ -37,13 +37,17 @@ Training writes:
 
 Training rebuilds persisted splits with 200,000 deterministic typed examples, 10,000 conservatively
 weak-labeled human-written OASST1 prompts, and 20,000 synthetic validation examples. The separate
-80-case hand-authored benchmark is created only after those splits and is never used for training.
+86-case hand-authored benchmark is created only after those splits and is never used for training.
 
 At threshold `0.75`, full-precision Python, dequantized int8 Python, and the real Roblox Luau
-runtime all produce the same challenge-set result: `0.9956` F1, `1.0` recall, `0.9912` precision,
-79/80 exact sentences, and `0.9823` type accuracy. The one keyword error is that `moment` in
+runtime all produce the same challenge-set result: about `0.9962` F1, `1.0` recall, `0.9924`
+precision, 85/86 exact sentences, and `0.9769` type accuracy. The one keyword error is that `moment` in
 “please wait a moment” is selected as `OTHER`. In Studio, 1,000 mixed inferences averaged
-`0.972 ms` each (about 1,029 inferences/second), and all 10 Luau contract tests passed.
+`1.523 ms` each (about 657 inferences/second), and all 11 Luau contract tests passed.
+
+Unseen capitalized names are not stored in a name database. A conservative open-name fallback uses
+strong person contexts such as “Guus played …” or “with Sanne” only when the neural vocabulary does
+not know the token; known entities such as `Banana` remain under the neural model's type prediction.
 
 This benchmark is still a small, curated English test—not proof of general language understanding.
 Unrepresented slang, other languages, unusual spelling, and concepts outside the included domains
@@ -83,6 +87,8 @@ color, explicit type, percentage confidence, and interactive focus state. Select
 its word, category, confidence, and character span in the analysis panel. Analysis text and entity
 nodes animate into place, selected nodes use a short scale response, and the developer-only raw
 response button opens the complete server result in a scrollable Foundation modal.
+Adjacent same-type predictions are merged into complete spans such as `New York`; raw `tokens`
+remain available for inspection. Python and Luau also normalize curly apostrophes identically.
 Ordinary sentences receive the Foundation “No keywords found” state.
 
 The client expects `Foundation`, `React`, `ReactRoblox`, and `BuilderIcons` package aliases under

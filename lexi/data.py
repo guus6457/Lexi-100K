@@ -15,22 +15,28 @@ SLOTS: dict[str, tuple[str, ...]] = {
     "food": (
         "banana", "apple", "pizza", "burger", "taco", "sushi", "cookie", "cake",
         "strawberry", "watermelon", "sandwich", "pasta", "chocolate", "carrot", "mango",
+        "ice cream", "french fries", "hot dog",
     ),
     "game": (
         "roblox", "minecraft", "fortnite", "valorant", "terraria", "bedwars", "bloxburg",
         "jailbreak", "arsenal", "doors", "brookhaven", "piggy", "obby", "murdermystery",
+        "adopt me", "tower of hell", "murder mystery",
     ),
     "animal": (
         "dog", "cat", "hamster", "rabbit", "parrot", "horse", "turtle", "dragon", "dolphin",
         "penguin", "fox", "panda", "kitten", "puppy",
+        "polar bear", "sea turtle", "red panda",
     ),
     "person": (
         "alex", "sam", "jamie", "charlie", "robin", "taylor", "jordan", "casey", "morgan",
         "avery", "riley", "cameron", "quinn", "skyler",
+        "alex smith", "jamie lee", "taylor reed",
     ),
     "place": (
         "amsterdam", "london", "tokyo", "paris", "school", "beach", "park", "airport",
         "castle", "village", "city", "mall", "stadium", "netherlands",
+        "new york", "los angeles", "san francisco", "las vegas", "south korea",
+        "united kingdom",
     ),
     "time": (
         "today", "tomorrow", "friday", "monday", "tonight", "morning", "weekend", "summer",
@@ -39,21 +45,23 @@ SLOTS: dict[str, tuple[str, ...]] = {
     "object": (
         "phone", "computer", "keyboard", "backpack", "bicycle", "camera", "book", "chair",
         "table", "headphones", "controller", "laptop", "sword", "lantern", "spaceship",
+        "video camera", "gaming chair", "school backpack",
     ),
     "item": (
         "coins", "robux", "diamonds", "sword", "shield", "potion", "avatar", "pet", "skin",
         "key", "badge", "crown", "gem", "ticket", "backpack",
+        "magic sword", "health potion", "golden crown",
     ),
     "activity": (
         "swimming", "running", "building", "drawing", "coding", "trading", "dancing", "gaming",
         "reading", "climbing", "fishing", "racing",
+        "rock climbing", "horse racing", "video gaming",
     ),
     "emotion": (
         "happy", "sad", "angry", "excited", "scared", "bored", "confused", "proud", "tired",
         "amazing", "terrible", "awesome", "exciting", "boring",
     ),
 }
-
 
 @dataclass(frozen=True, slots=True)
 class Example:
@@ -246,13 +254,34 @@ def _render_example(rng: random.Random) -> Example:
         chosen[field] = value
         chosen.setdefault(source, value)
 
-    text = template.format(**chosen)
+    pieces: list[str] = []
+    keyword_spans: list[tuple[int, int, int]] = []
+    cursor = 0
+    for literal, field, _, _ in __import__("string").Formatter().parse(template):
+        pieces.append(literal)
+        cursor += len(literal)
+        if not field:
+            continue
+        value = chosen[field]
+        pieces.append(value)
+        if field in keyword_fields:
+            source = field[:-1] if field.endswith("2") else field
+            keyword_spans.append((cursor, cursor + len(value), LABEL_TO_ID[SLOT_TO_LABEL[source]]))
+        cursor += len(value)
+
+    text = "".join(pieces)
     tokens = tuple(tokenize(text))
-    marked_words = {
-        chosen[field]: LABEL_TO_ID[SLOT_TO_LABEL[field[:-1] if field.endswith("2") else field]]
-        for field in keyword_fields
-    }
-    labels = tuple(marked_words.get(token.normalized, LABEL_TO_ID["O"]) for token in tokens)
+    labels = tuple(
+        next(
+            (
+                label
+                for start, finish, label in keyword_spans
+                if token.start >= start and token.finish <= finish
+            ),
+            LABEL_TO_ID["O"],
+        )
+        for token in tokens
+    )
     return Example(text, tokens, labels)
 
 
@@ -263,11 +292,18 @@ def generate_examples(count: int, seed: int) -> list[Example]:
     return [_render_example(rng) for _ in range(count)]
 
 
-def keyword_label(word: str, expected: set[str] | None = None) -> int:
+def keyword_label(
+    word: str,
+    expected: set[str] | None = None,
+    expected_types: dict[str, str] | None = None,
+) -> int:
     """Resolve a known domain type, with OTHER for explicitly expected unknown keywords."""
     for slot, values in SLOTS.items():
         if word in values:
             return LABEL_TO_ID[SLOT_TO_LABEL[slot]]
+        if expected is not None and word in expected:
+            if any(word in {token.normalized for token in tokenize(value)} for value in values):
+                return LABEL_TO_ID[SLOT_TO_LABEL[slot]]
     overrides = {
         "pineapple": "FOOD",
         "museum": "PLACE",
@@ -276,6 +312,8 @@ def keyword_label(word: str, expected: set[str] | None = None) -> int:
     }
     if word in overrides:
         return LABEL_TO_ID[overrides[word]]
+    if expected_types is not None and word in expected_types:
+        return LABEL_TO_ID[expected_types[word]]
     if expected is not None and word in expected:
         return LABEL_TO_ID["OTHER"]
     return LABEL_TO_ID["O"]

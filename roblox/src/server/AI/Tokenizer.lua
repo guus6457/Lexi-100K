@@ -1,5 +1,5 @@
 --!strict
--- ASCII tokenizer with byte offsets, matching the Python training tokenizer.
+-- UTF-8-aware apostrophe tokenizer with byte offsets, matching Python training.
 local Tokenizer = {}
 
 local FNV_OFFSET = 2166136261
@@ -13,6 +13,20 @@ local function isAlphaNumeric(byte: number?): boolean
 		or (byte >= 65 and byte <= 90)
 		or (byte >= 97 and byte <= 122)
 		or byte == 95
+end
+
+local function apostropheLength(text: string, index: number): number
+	if string.byte(text, index) == 39 then
+		return 1
+	end
+	-- UTF-8 bytes for the right single quotation mark used by curly contractions: ’
+	if string.byte(text, index) == 0xE2
+		and string.byte(text, index + 1) == 0x80
+		and string.byte(text, index + 2) == 0x99
+	then
+		return 3
+	end
+	return 0
 end
 
 local function multiplyFNVPrime(value: number): number
@@ -73,14 +87,14 @@ function Tokenizer.tokenize(text: string, maxTokens: number?): {Token}
 		end
 
 		local startIndex = cursor
-		while cursor <= #text do
-			local byte = string.byte(text, cursor)
-			if isAlphaNumeric(byte) then
+		while cursor <= #text and isAlphaNumeric(string.byte(text, cursor)) do
+			cursor += 1
+		end
+		local joinerLength = apostropheLength(text, cursor)
+		if joinerLength > 0 and isAlphaNumeric(string.byte(text, cursor + joinerLength)) then
+			cursor += joinerLength
+			while cursor <= #text and isAlphaNumeric(string.byte(text, cursor)) do
 				cursor += 1
-			elseif byte == 39 and isAlphaNumeric(string.byte(text, cursor + 1)) then
-				cursor += 1
-			else
-				break
 			end
 		end
 
@@ -88,7 +102,7 @@ function Tokenizer.tokenize(text: string, maxTokens: number?): {Token}
 		local surface = string.sub(text, startIndex, finishIndex)
 		table.insert(tokens, {
 			text = surface,
-			normalized = string.lower(surface),
+			normalized = string.lower((string.gsub(surface, "’", "'"))),
 			start = startIndex,
 			finish = finishIndex,
 		})
@@ -97,4 +111,3 @@ function Tokenizer.tokenize(text: string, maxTokens: number?): {Token}
 end
 
 return Tokenizer
-

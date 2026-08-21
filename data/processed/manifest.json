@@ -20,21 +20,21 @@
     "train_synthetic": 200000,
     "train_oasst1_weak": 10000,
     "validation": 20000,
-    "gold": 80
+    "gold": 86
   },
   "train_token_labels": {
-    "ACTIVITY": 14821,
-    "ANIMAL": 20247,
-    "EMOTION": 16518,
-    "FOOD": 36595,
-    "GAME": 23945,
-    "ITEM": 20322,
-    "O": 808570,
-    "OBJECT": 31524,
+    "ACTIVITY": 17554,
+    "ANIMAL": 23844,
+    "EMOTION": 16483,
+    "FOOD": 42690,
+    "GAME": 29614,
+    "ITEM": 23796,
+    "O": 809078,
+    "OBJECT": 36372,
     "OTHER": 9934,
-    "PERSON": 51060,
-    "PLACE": 34927,
-    "TIME": 31277
+    "PERSON": 60392,
+    "PLACE": 45408,
+    "TIME": 31091
   },
   "leakage_policy": "gold cases are imported only after train and validation are complete"
 }

@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local Packages = ReplicatedStorage:WaitForChild("Packages")
 local BuilderIcons = require(Packages:WaitForChild("BuilderIcons"))
@@ -70,7 +71,7 @@ local RANDOM_EXAMPLES = {
 	"Sam brought tacos to London yesterday",
 	"Jordan found cake at the beach this morning",
 	"Riley shared pasta with Alex on Friday",
-	"Taylor bought sushi near Amsterdam tonight",
+	"Taylor bought sushi near New York tonight",
 	"Casey ate a burger in Tokyo yesterday",
 	"Morgan baked cookies for Jamie today",
 	"Avery found an apple at school this afternoon",
@@ -295,7 +296,8 @@ local function KeywordNode(props: {
 			ref = scaleRef,
 		}),
 		Card = React.createElement(View, {
-			Size = UDim2.fromScale(1, 1),
+			Position = UDim2.fromOffset(1, 1),
+			Size = UDim2.new(1, -2, 1, -2),
 			backgroundStyle = colorStyle(categoryColor, if props.selected then 0.68 elseif hovered then 0.76 else 0.88),
 			cornerRadius = UDim.new(0, 10),
 			stroke = {
@@ -510,10 +512,40 @@ local function App(): React.ReactElement?
 	local selectedKeyword, setSelectedKeyword = React.useState(nil :: Keyword?)
 	local rawModalOpen, setRawModalOpen = React.useState(false)
 	local analysisVersion, setAnalysisVersion = React.useState(0)
+	local viewportWidth, setViewportWidth = React.useState(
+		if Workspace.CurrentCamera then Workspace.CurrentCamera.ViewportSize.X else 0
+	)
 	local errorText, setErrorText = React.useState(nil :: string?)
 	local isLoading, setIsLoading = React.useState(false)
 
 	local trackedKeywords = supportedKeywords(if analysis then analysis.keywords else nil)
+	local entityColumns = if viewportWidth >= 760 then 3 else 2
+
+	React.useEffect(function()
+		local viewportConnection: RBXScriptConnection? = nil
+		local cameraConnection: RBXScriptConnection? = nil
+
+		local function watchCamera()
+			if viewportConnection then viewportConnection:Disconnect() end
+			local camera = Workspace.CurrentCamera
+			if not camera then
+				setViewportWidth(0)
+				return
+			end
+			local function updateWidth()
+				setViewportWidth(camera.ViewportSize.X)
+			end
+			updateWidth()
+			viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateWidth)
+		end
+
+		watchCamera()
+		cameraConnection = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+		return function()
+			if viewportConnection then viewportConnection:Disconnect() end
+			if cameraConnection then cameraConnection:Disconnect() end
+		end
+	end, {})
 
 	local randomize = React.useCallback(function()
 		local nextText = inputText
@@ -769,7 +801,12 @@ local function App(): React.ReactElement?
 					}, {
 						Grid = React.createElement("UIGridLayout", {
 							CellPadding = UDim2.fromOffset(10, 10),
-							CellSize = UDim2.new(0.5, -9, 0, 54),
+							CellSize = UDim2.new(
+								1 / entityColumns,
+								if entityColumns == 3 then -8 else -7,
+								0,
+								54
+							),
 							SortOrder = Enum.SortOrder.LayoutOrder,
 						}),
 						Nodes = React.createElement(React.Fragment, nil, keywordNodes),
