@@ -1,0 +1,1792 @@
+{
+  "summary": {
+    "cases": 80,
+    "threshold": 0.5,
+    "precision": 0.616,
+    "recall": 0.7129629629629629,
+    "f1": 0.6609442060085836,
+    "sentence_exact_accuracy": 0.3625,
+    "primary_accuracy": 0.5714285714285714,
+    "true_positives": 77,
+    "false_positives": 48,
+    "false_negatives": 31
+  },
+  "categories": {
+    "activity_emotion": {
+      "tp": 5,
+      "fp": 7,
+      "fn": 6,
+      "cases": 8,
+      "exact": 0,
+      "precision": 0.4166666666666667,
+      "recall": 0.45454545454545453,
+      "exact_accuracy": 0.0
+    },
+    "animal": {
+      "tp": 9,
+      "fp": 4,
+      "fn": 2,
+      "cases": 7,
+      "exact": 2,
+      "precision": 0.6923076923076923,
+      "recall": 0.8181818181818182,
+      "exact_accuracy": 0.2857142857142857
+    },
+    "animal_ood": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "cases": 1,
+      "exact": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "exact_accuracy": 0.0
+    },
+    "food": {
+      "tp": 4,
+      "fp": 6,
+      "fn": 6,
+      "cases": 9,
+      "exact": 2,
+      "precision": 0.4,
+      "recall": 0.4,
+      "exact_accuracy": 0.2222222222222222
+    },
+    "food_ood": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "cases": 1,
+      "exact": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "game": {
+      "tp": 8,
+      "fp": 8,
+      "fn": 3,
+      "cases": 8,
+      "exact": 1,
+      "precision": 0.5,
+      "recall": 0.7272727272727273,
+      "exact_accuracy": 0.125
+    },
+    "mixed": {
+      "tp": 18,
+      "fp": 2,
+      "fn": 3,
+      "cases": 8,
+      "exact": 4,
+      "precision": 0.9,
+      "recall": 0.8571428571428571,
+      "exact_accuracy": 0.5
+    },
+    "negative": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "cases": 10,
+      "exact": 8,
+      "precision": 0.0,
+      "recall": 0.0,
+      "exact_accuracy": 0.8
+    },
+    "object_item": {
+      "tp": 9,
+      "fp": 6,
+      "fn": 5,
+      "cases": 10,
+      "exact": 5,
+      "precision": 0.6,
+      "recall": 0.6428571428571429,
+      "exact_accuracy": 0.5
+    },
+    "person": {
+      "tp": 8,
+      "fp": 4,
+      "fn": 2,
+      "cases": 8,
+      "exact": 3,
+      "precision": 0.6666666666666666,
+      "recall": 0.8,
+      "exact_accuracy": 0.375
+    },
+    "place_ood": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "cases": 2,
+      "exact": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "place_time": {
+      "tp": 10,
+      "fp": 8,
+      "fn": 4,
+      "cases": 8,
+      "exact": 1,
+      "precision": 0.5555555555555556,
+      "recall": 0.7142857142857143,
+      "exact_accuracy": 0.125
+    }
+  },
+  "failures": [
+    {
+      "category": "food",
+      "text": "i eat pizza",
+      "expected": [
+        "pizza"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "eat",
+          "score": 0.2994
+        },
+        {
+          "word": "i",
+          "score": 0.0022
+        },
+        {
+          "word": "pizza",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "food",
+      "text": "we ordered sushi for dinner",
+      "expected": [
+        "sushi"
+      ],
+      "predicted": [
+        "dinner"
+      ],
+      "scores": [
+        {
+          "word": "dinner",
+          "score": 0.997
+        },
+        {
+          "word": "sushi",
+          "score": 0.146
+        },
+        {
+          "word": "we",
+          "score": 0.0274
+        },
+        {
+          "word": "ordered",
+          "score": 0.0001
+        },
+        {
+          "word": "for",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "food",
+      "text": "there was chocolate in my backpack",
+      "expected": [
+        "backpack",
+        "chocolate"
+      ],
+      "predicted": [
+        "my",
+        "there"
+      ],
+      "scores": [
+        {
+          "word": "there",
+          "score": 0.6764
+        },
+        {
+          "word": "my",
+          "score": 0.6548
+        },
+        {
+          "word": "backpack",
+          "score": 0.1892
+        },
+        {
+          "word": "was",
+          "score": 0.0073
+        },
+        {
+          "word": "in",
+          "score": 0.0002
+        },
+        {
+          "word": "chocolate",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "food",
+      "text": "she baked a cake for us",
+      "expected": [
+        "cake"
+      ],
+      "predicted": [
+        "cake",
+        "she"
+      ],
+      "scores": [
+        {
+          "word": "cake",
+          "score": 0.8427
+        },
+        {
+          "word": "she",
+          "score": 0.7034
+        },
+        {
+          "word": "baked",
+          "score": 0.1667
+        },
+        {
+          "word": "us",
+          "score": 0.0743
+        },
+        {
+          "word": "a",
+          "score": 0.0
+        },
+        {
+          "word": "for",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "food",
+      "text": "do you want a sandwich",
+      "expected": [
+        "sandwich"
+      ],
+      "predicted": [
+        "sandwich",
+        "you"
+      ],
+      "scores": [
+        {
+          "word": "sandwich",
+          "score": 0.9812
+        },
+        {
+          "word": "you",
+          "score": 0.7691
+        },
+        {
+          "word": "do",
+          "score": 0.0023
+        },
+        {
+          "word": "want",
+          "score": 0.0005
+        },
+        {
+          "word": "a",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "food",
+      "text": "my lunch was pasta",
+      "expected": [
+        "pasta"
+      ],
+      "predicted": [
+        "lunch"
+      ],
+      "scores": [
+        {
+          "word": "lunch",
+          "score": 0.7366
+        },
+        {
+          "word": "my",
+          "score": 0.0108
+        },
+        {
+          "word": "pasta",
+          "score": 0.005
+        },
+        {
+          "word": "was",
+          "score": 0.0003
+        }
+      ]
+    },
+    {
+      "category": "food",
+      "text": "he dropped the watermelon",
+      "expected": [
+        "watermelon"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "watermelon",
+          "score": 0.3112
+        },
+        {
+          "word": "he",
+          "score": 0.0594
+        },
+        {
+          "word": "dropped",
+          "score": 0.0012
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "game",
+      "text": "i played minecraft after school",
+      "expected": [
+        "minecraft",
+        "school"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "school",
+          "score": 0.3116
+        },
+        {
+          "word": "played",
+          "score": 0.1708
+        },
+        {
+          "word": "after",
+          "score": 0.0014
+        },
+        {
+          "word": "i",
+          "score": 0.0003
+        },
+        {
+          "word": "minecraft",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "game",
+      "text": "roblox is down again",
+      "expected": [
+        "roblox"
+      ],
+      "predicted": [
+        "down",
+        "roblox"
+      ],
+      "scores": [
+        {
+          "word": "down",
+          "score": 0.9999
+        },
+        {
+          "word": "roblox",
+          "score": 0.9615
+        },
+        {
+          "word": "again",
+          "score": 0.0004
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "game",
+      "text": "want to join bedwars",
+      "expected": [
+        "bedwars"
+      ],
+      "predicted": [
+        "bedwars",
+        "want"
+      ],
+      "scores": [
+        {
+          "word": "want",
+          "score": 0.8835
+        },
+        {
+          "word": "bedwars",
+          "score": 0.6406
+        },
+        {
+          "word": "join",
+          "score": 0.0604
+        },
+        {
+          "word": "to",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "game",
+      "text": "the fortnite update looks awesome",
+      "expected": [
+        "awesome",
+        "fortnite"
+      ],
+      "predicted": [
+        "awesome",
+        "fortnite",
+        "looks"
+      ],
+      "scores": [
+        {
+          "word": "awesome",
+          "score": 0.9949
+        },
+        {
+          "word": "looks",
+          "score": 0.9459
+        },
+        {
+          "word": "fortnite",
+          "score": 0.8747
+        },
+        {
+          "word": "update",
+          "score": 0.0002
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "game",
+      "text": "we won a round in arsenal",
+      "expected": [
+        "arsenal"
+      ],
+      "predicted": [
+        "arsenal",
+        "round",
+        "we"
+      ],
+      "scores": [
+        {
+          "word": "round",
+          "score": 0.9999
+        },
+        {
+          "word": "arsenal",
+          "score": 0.9875
+        },
+        {
+          "word": "we",
+          "score": 0.7002
+        },
+        {
+          "word": "won",
+          "score": 0.0004
+        },
+        {
+          "word": "a",
+          "score": 0.0001
+        },
+        {
+          "word": "in",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "game",
+      "text": "doors scared me last night",
+      "expected": [
+        "doors"
+      ],
+      "predicted": [
+        "last",
+        "night"
+      ],
+      "scores": [
+        {
+          "word": "night",
+          "score": 0.9996
+        },
+        {
+          "word": "last",
+          "score": 0.9462
+        },
+        {
+          "word": "doors",
+          "score": 0.1548
+        },
+        {
+          "word": "scared",
+          "score": 0.154
+        },
+        {
+          "word": "me",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "game",
+      "text": "sam invited me to jailbreak",
+      "expected": [
+        "jailbreak",
+        "sam"
+      ],
+      "predicted": [
+        "invited",
+        "jailbreak",
+        "sam"
+      ],
+      "scores": [
+        {
+          "word": "jailbreak",
+          "score": 1.0
+        },
+        {
+          "word": "sam",
+          "score": 0.8864
+        },
+        {
+          "word": "invited",
+          "score": 0.886
+        },
+        {
+          "word": "me",
+          "score": 0.0
+        },
+        {
+          "word": "to",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "place_time",
+      "text": "today i went to the park",
+      "expected": [
+        "park",
+        "today"
+      ],
+      "predicted": [
+        "park",
+        "went"
+      ],
+      "scores": [
+        {
+          "word": "went",
+          "score": 1.0
+        },
+        {
+          "word": "park",
+          "score": 1.0
+        },
+        {
+          "word": "today",
+          "score": 0.1253
+        },
+        {
+          "word": "i",
+          "score": 0.0
+        },
+        {
+          "word": "to",
+          "score": 0.0
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "place_time",
+      "text": "we will visit paris tomorrow",
+      "expected": [
+        "paris",
+        "tomorrow"
+      ],
+      "predicted": [
+        "tomorrow",
+        "visit"
+      ],
+      "scores": [
+        {
+          "word": "visit",
+          "score": 1.0
+        },
+        {
+          "word": "tomorrow",
+          "score": 0.6985
+        },
+        {
+          "word": "we",
+          "score": 0.0078
+        },
+        {
+          "word": "will",
+          "score": 0.0005
+        },
+        {
+          "word": "paris",
+          "score": 0.0002
+        }
+      ]
+    },
+    {
+      "category": "place_time",
+      "text": "the beach was busy this morning",
+      "expected": [
+        "beach",
+        "morning"
+      ],
+      "predicted": [
+        "beach",
+        "was"
+      ],
+      "scores": [
+        {
+          "word": "was",
+          "score": 0.9995
+        },
+        {
+          "word": "beach",
+          "score": 0.999
+        },
+        {
+          "word": "busy",
+          "score": 0.0848
+        },
+        {
+          "word": "morning",
+          "score": 0.0039
+        },
+        {
+          "word": "this",
+          "score": 0.0016
+        },
+        {
+          "word": "the",
+          "score": 0.0001
+        }
+      ]
+    },
+    {
+      "category": "place_time",
+      "text": "i live near amsterdam",
+      "expected": [
+        "amsterdam"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "amsterdam",
+          "score": 0.0514
+        },
+        {
+          "word": "live",
+          "score": 0.0025
+        },
+        {
+          "word": "i",
+          "score": 0.0001
+        },
+        {
+          "word": "near",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "place_time",
+      "text": "our hotel is in london",
+      "expected": [
+        "london"
+      ],
+      "predicted": [
+        "hotel",
+        "london",
+        "our"
+      ],
+      "scores": [
+        {
+          "word": "london",
+          "score": 1.0
+        },
+        {
+          "word": "hotel",
+          "score": 0.5743
+        },
+        {
+          "word": "our",
+          "score": 0.5639
+        },
+        {
+          "word": "in",
+          "score": 0.0008
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "place_time",
+      "text": "the castle opens at noon",
+      "expected": [
+        "castle",
+        "noon"
+      ],
+      "predicted": [
+        "castle",
+        "noon",
+        "opens"
+      ],
+      "scores": [
+        {
+          "word": "opens",
+          "score": 1.0
+        },
+        {
+          "word": "castle",
+          "score": 0.9888
+        },
+        {
+          "word": "noon",
+          "score": 0.8399
+        },
+        {
+          "word": "at",
+          "score": 0.1602
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "place_time",
+      "text": "tokyo looks beautiful at midnight",
+      "expected": [
+        "midnight",
+        "tokyo"
+      ],
+      "predicted": [
+        "beautiful",
+        "looks",
+        "midnight",
+        "tokyo"
+      ],
+      "scores": [
+        {
+          "word": "beautiful",
+          "score": 0.9977
+        },
+        {
+          "word": "midnight",
+          "score": 0.9976
+        },
+        {
+          "word": "tokyo",
+          "score": 0.853
+        },
+        {
+          "word": "looks",
+          "score": 0.5971
+        },
+        {
+          "word": "at",
+          "score": 0.0008
+        }
+      ]
+    },
+    {
+      "category": "person",
+      "text": "alex sent me a message",
+      "expected": [
+        "alex"
+      ],
+      "predicted": [
+        "alex",
+        "message",
+        "sent"
+      ],
+      "scores": [
+        {
+          "word": "sent",
+          "score": 1.0
+        },
+        {
+          "word": "message",
+          "score": 1.0
+        },
+        {
+          "word": "alex",
+          "score": 0.9124
+        },
+        {
+          "word": "a",
+          "score": 0.0008
+        },
+        {
+          "word": "me",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "person",
+      "text": "where did jordan go",
+      "expected": [
+        "jordan"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "where",
+          "score": 0.1119
+        },
+        {
+          "word": "go",
+          "score": 0.0087
+        },
+        {
+          "word": "did",
+          "score": 0.0053
+        },
+        {
+          "word": "jordan",
+          "score": 0.0025
+        }
+      ]
+    },
+    {
+      "category": "person",
+      "text": "taylor joined our server",
+      "expected": [
+        "taylor"
+      ],
+      "predicted": [
+        "joined",
+        "taylor"
+      ],
+      "scores": [
+        {
+          "word": "taylor",
+          "score": 0.6402
+        },
+        {
+          "word": "joined",
+          "score": 0.5697
+        },
+        {
+          "word": "our",
+          "score": 0.4069
+        },
+        {
+          "word": "server",
+          "score": 0.0153
+        }
+      ]
+    },
+    {
+      "category": "person",
+      "text": "this gift is for quinn",
+      "expected": [
+        "quinn"
+      ],
+      "predicted": [
+        "gift",
+        "quinn"
+      ],
+      "scores": [
+        {
+          "word": "quinn",
+          "score": 0.998
+        },
+        {
+          "word": "gift",
+          "score": 0.9813
+        },
+        {
+          "word": "this",
+          "score": 0.2679
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        },
+        {
+          "word": "for",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "person",
+      "text": "avery and morgan are playing",
+      "expected": [
+        "avery",
+        "morgan"
+      ],
+      "predicted": [
+        "avery"
+      ],
+      "scores": [
+        {
+          "word": "avery",
+          "score": 0.9771
+        },
+        {
+          "word": "and",
+          "score": 0.4653
+        },
+        {
+          "word": "morgan",
+          "score": 0.0524
+        },
+        {
+          "word": "are",
+          "score": 0.0012
+        },
+        {
+          "word": "playing",
+          "score": 0.0009
+        }
+      ]
+    },
+    {
+      "category": "object_item",
+      "text": "my keyboard stopped working",
+      "expected": [
+        "keyboard"
+      ],
+      "predicted": [
+        "keyboard",
+        "working"
+      ],
+      "scores": [
+        {
+          "word": "keyboard",
+          "score": 0.9844
+        },
+        {
+          "word": "working",
+          "score": 0.5388
+        },
+        {
+          "word": "stopped",
+          "score": 0.0301
+        },
+        {
+          "word": "my",
+          "score": 0.0031
+        }
+      ]
+    },
+    {
+      "category": "object_item",
+      "text": "i left my camera on the table",
+      "expected": [
+        "camera",
+        "table"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "left",
+          "score": 0.3695
+        },
+        {
+          "word": "table",
+          "score": 0.0835
+        },
+        {
+          "word": "camera",
+          "score": 0.0194
+        },
+        {
+          "word": "the",
+          "score": 0.0001
+        },
+        {
+          "word": "i",
+          "score": 0.0
+        },
+        {
+          "word": "my",
+          "score": 0.0
+        },
+        {
+          "word": "on",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "object_item",
+      "text": "use the key to open it",
+      "expected": [
+        "key"
+      ],
+      "predicted": [
+        "it",
+        "key",
+        "open"
+      ],
+      "scores": [
+        {
+          "word": "open",
+          "score": 1.0
+        },
+        {
+          "word": "key",
+          "score": 0.999
+        },
+        {
+          "word": "it",
+          "score": 0.9841
+        },
+        {
+          "word": "use",
+          "score": 0.0665
+        },
+        {
+          "word": "to",
+          "score": 0.0007
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "object_item",
+      "text": "that crown costs too many robux",
+      "expected": [
+        "crown",
+        "robux"
+      ],
+      "predicted": [
+        "costs",
+        "too"
+      ],
+      "scores": [
+        {
+          "word": "costs",
+          "score": 0.9859
+        },
+        {
+          "word": "too",
+          "score": 0.8267
+        },
+        {
+          "word": "that",
+          "score": 0.2046
+        },
+        {
+          "word": "many",
+          "score": 0.0636
+        },
+        {
+          "word": "crown",
+          "score": 0.0448
+        },
+        {
+          "word": "robux",
+          "score": 0.0257
+        }
+      ]
+    },
+    {
+      "category": "object_item",
+      "text": "the sword and shield are mine",
+      "expected": [
+        "shield",
+        "sword"
+      ],
+      "predicted": [
+        "and",
+        "sword"
+      ],
+      "scores": [
+        {
+          "word": "and",
+          "score": 0.9974
+        },
+        {
+          "word": "sword",
+          "score": 0.9098
+        },
+        {
+          "word": "shield",
+          "score": 0.007
+        },
+        {
+          "word": "mine",
+          "score": 0.0027
+        },
+        {
+          "word": "are",
+          "score": 0.0011
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "animal",
+      "text": "my dog is sleeping",
+      "expected": [
+        "dog"
+      ],
+      "predicted": [
+        "dog",
+        "sleeping"
+      ],
+      "scores": [
+        {
+          "word": "dog",
+          "score": 0.9996
+        },
+        {
+          "word": "sleeping",
+          "score": 0.9747
+        },
+        {
+          "word": "my",
+          "score": 0.0
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "animal",
+      "text": "look at that penguin",
+      "expected": [
+        "penguin"
+      ],
+      "predicted": [
+        "look",
+        "penguin"
+      ],
+      "scores": [
+        {
+          "word": "look",
+          "score": 0.9954
+        },
+        {
+          "word": "penguin",
+          "score": 0.9802
+        },
+        {
+          "word": "at",
+          "score": 0.3032
+        },
+        {
+          "word": "that",
+          "score": 0.0018
+        }
+      ]
+    },
+    {
+      "category": "animal",
+      "text": "the rabbit ate my carrot",
+      "expected": [
+        "carrot",
+        "rabbit"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "carrot",
+          "score": 0.2213
+        },
+        {
+          "word": "rabbit",
+          "score": 0.0019
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        },
+        {
+          "word": "ate",
+          "score": 0.0
+        },
+        {
+          "word": "my",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "animal",
+      "text": "her parrot is called alex",
+      "expected": [
+        "alex",
+        "parrot"
+      ],
+      "predicted": [
+        "alex",
+        "her",
+        "parrot"
+      ],
+      "scores": [
+        {
+          "word": "alex",
+          "score": 1.0
+        },
+        {
+          "word": "parrot",
+          "score": 0.9958
+        },
+        {
+          "word": "her",
+          "score": 0.9877
+        },
+        {
+          "word": "called",
+          "score": 0.0002
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "animal",
+      "text": "the turtle moved slowly",
+      "expected": [
+        "turtle"
+      ],
+      "predicted": [
+        "slowly",
+        "turtle"
+      ],
+      "scores": [
+        {
+          "word": "turtle",
+          "score": 0.8445
+        },
+        {
+          "word": "slowly",
+          "score": 0.7168
+        },
+        {
+          "word": "moved",
+          "score": 0.1064
+        },
+        {
+          "word": "the",
+          "score": 0.0003
+        }
+      ]
+    },
+    {
+      "category": "animal_ood",
+      "text": "my ferret is sleeping",
+      "expected": [
+        "ferret"
+      ],
+      "predicted": [
+        "ferret",
+        "sleeping"
+      ],
+      "scores": [
+        {
+          "word": "ferret",
+          "score": 0.999
+        },
+        {
+          "word": "sleeping",
+          "score": 0.6791
+        },
+        {
+          "word": "my",
+          "score": 0.0002
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "activity_emotion",
+      "text": "coding makes me happy",
+      "expected": [
+        "coding",
+        "happy"
+      ],
+      "predicted": [
+        "coding"
+      ],
+      "scores": [
+        {
+          "word": "coding",
+          "score": 1.0
+        },
+        {
+          "word": "happy",
+          "score": 0.2592
+        },
+        {
+          "word": "makes",
+          "score": 0.0001
+        },
+        {
+          "word": "me",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "activity_emotion",
+      "text": "i feel really confused",
+      "expected": [
+        "confused"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "really",
+          "score": 0.0207
+        },
+        {
+          "word": "confused",
+          "score": 0.001
+        },
+        {
+          "word": "i",
+          "score": 0.0
+        },
+        {
+          "word": "feel",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "activity_emotion",
+      "text": "we went swimming yesterday",
+      "expected": [
+        "swimming"
+      ],
+      "predicted": [
+        "swimming",
+        "yesterday"
+      ],
+      "scores": [
+        {
+          "word": "yesterday",
+          "score": 0.9009
+        },
+        {
+          "word": "swimming",
+          "score": 0.8555
+        },
+        {
+          "word": "went",
+          "score": 0.2818
+        },
+        {
+          "word": "we",
+          "score": 0.004
+        }
+      ]
+    },
+    {
+      "category": "activity_emotion",
+      "text": "racing was exciting",
+      "expected": [
+        "racing"
+      ],
+      "predicted": [
+        "racing",
+        "was"
+      ],
+      "scores": [
+        {
+          "word": "was",
+          "score": 0.9998
+        },
+        {
+          "word": "racing",
+          "score": 0.5058
+        },
+        {
+          "word": "exciting",
+          "score": 0.0043
+        }
+      ]
+    },
+    {
+      "category": "activity_emotion",
+      "text": "she loves drawing",
+      "expected": [
+        "drawing"
+      ],
+      "predicted": [],
+      "scores": [
+        {
+          "word": "she",
+          "score": 0.3021
+        },
+        {
+          "word": "loves",
+          "score": 0.2284
+        },
+        {
+          "word": "drawing",
+          "score": 0.0585
+        }
+      ]
+    },
+    {
+      "category": "activity_emotion",
+      "text": "the dark room made me scared",
+      "expected": [
+        "scared"
+      ],
+      "predicted": [
+        "dark",
+        "room"
+      ],
+      "scores": [
+        {
+          "word": "dark",
+          "score": 0.9908
+        },
+        {
+          "word": "room",
+          "score": 0.5661
+        },
+        {
+          "word": "scared",
+          "score": 0.0238
+        },
+        {
+          "word": "the",
+          "score": 0.0001
+        },
+        {
+          "word": "made",
+          "score": 0.0
+        },
+        {
+          "word": "me",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "activity_emotion",
+      "text": "fishing is boring today",
+      "expected": [
+        "fishing",
+        "today"
+      ],
+      "predicted": [
+        "boring",
+        "fishing",
+        "today"
+      ],
+      "scores": [
+        {
+          "word": "boring",
+          "score": 1.0
+        },
+        {
+          "word": "fishing",
+          "score": 0.9988
+        },
+        {
+          "word": "today",
+          "score": 0.6039
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "activity_emotion",
+      "text": "i am proud of my building",
+      "expected": [
+        "building",
+        "proud"
+      ],
+      "predicted": [
+        "am",
+        "of"
+      ],
+      "scores": [
+        {
+          "word": "of",
+          "score": 0.9542
+        },
+        {
+          "word": "am",
+          "score": 0.8733
+        },
+        {
+          "word": "building",
+          "score": 0.0486
+        },
+        {
+          "word": "my",
+          "score": 0.0107
+        },
+        {
+          "word": "i",
+          "score": 0.0
+        },
+        {
+          "word": "proud",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "mixed",
+      "text": "tomorrow sam will bring the camera",
+      "expected": [
+        "camera",
+        "sam",
+        "tomorrow"
+      ],
+      "predicted": [
+        "camera",
+        "tomorrow"
+      ],
+      "scores": [
+        {
+          "word": "tomorrow",
+          "score": 0.8451
+        },
+        {
+          "word": "camera",
+          "score": 0.741
+        },
+        {
+          "word": "will",
+          "score": 0.0027
+        },
+        {
+          "word": "sam",
+          "score": 0.0025
+        },
+        {
+          "word": "bring",
+          "score": 0.0002
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "mixed",
+      "text": "we played roblox with riley on friday",
+      "expected": [
+        "friday",
+        "riley",
+        "roblox"
+      ],
+      "predicted": [
+        "friday",
+        "riley"
+      ],
+      "scores": [
+        {
+          "word": "friday",
+          "score": 1.0
+        },
+        {
+          "word": "riley",
+          "score": 0.7395
+        },
+        {
+          "word": "roblox",
+          "score": 0.0765
+        },
+        {
+          "word": "played",
+          "score": 0.0709
+        },
+        {
+          "word": "we",
+          "score": 0.0655
+        },
+        {
+          "word": "with",
+          "score": 0.0055
+        },
+        {
+          "word": "on",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "mixed",
+      "text": "the laptop is inside the backpack",
+      "expected": [
+        "backpack",
+        "laptop"
+      ],
+      "predicted": [
+        "backpack",
+        "inside",
+        "laptop"
+      ],
+      "scores": [
+        {
+          "word": "laptop",
+          "score": 0.9999
+        },
+        {
+          "word": "inside",
+          "score": 0.9996
+        },
+        {
+          "word": "backpack",
+          "score": 0.9093
+        },
+        {
+          "word": "the",
+          "score": 0.0001
+        },
+        {
+          "word": "the",
+          "score": 0.0
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "mixed",
+      "text": "after running i felt tired",
+      "expected": [
+        "running",
+        "tired"
+      ],
+      "predicted": [
+        "after",
+        "running"
+      ],
+      "scores": [
+        {
+          "word": "running",
+          "score": 0.9896
+        },
+        {
+          "word": "after",
+          "score": 0.9116
+        },
+        {
+          "word": "felt",
+          "score": 0.1335
+        },
+        {
+          "word": "i",
+          "score": 0.0
+        },
+        {
+          "word": "tired",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "negative",
+      "text": "that is what i meant",
+      "expected": [],
+      "predicted": [
+        "what"
+      ],
+      "scores": [
+        {
+          "word": "what",
+          "score": 0.8676
+        },
+        {
+          "word": "that",
+          "score": 0.3185
+        },
+        {
+          "word": "is",
+          "score": 0.0
+        },
+        {
+          "word": "i",
+          "score": 0.0
+        },
+        {
+          "word": "meant",
+          "score": 0.0
+        }
+      ]
+    },
+    {
+      "category": "negative",
+      "text": "please wait a moment",
+      "expected": [],
+      "predicted": [
+        "moment"
+      ],
+      "scores": [
+        {
+          "word": "moment",
+          "score": 1.0
+        },
+        {
+          "word": "a",
+          "score": 0.0363
+        },
+        {
+          "word": "please",
+          "score": 0.0003
+        },
+        {
+          "word": "wait",
+          "score": 0.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "runtime": "Roblox Studio server Luau, int8/base64 export",
+  "challenge_cases": 80,
+  "threshold": 0.75,
+  "precision": 0.9912280701754386,
+  "recall": 1.0,
+  "f1": 0.9955947136563876,
+  "sentence_exact_accuracy": 0.9875,
+  "type_accuracy": 0.9823008849557522,
+  "true_positives": 113,
+  "false_positives": 1,
+  "false_negatives": 0,
+  "performance_iterations": 1000,
+  "average_milliseconds": 0.9722273333336489,
+  "inferences_per_second": 1028.5660212525832,
+  "luau_tests": {
+    "run": 10,
+    "passed": 10,
+    "failed": 0
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "summary": {
+    "cases": 80,
+    "threshold": 0.75,
+    "precision": 0.9912280701754386,
+    "recall": 1.0,
+    "f1": 0.9955947136563876,
+    "sentence_exact_accuracy": 0.9875,
+    "primary_accuracy": 1.0,
+    "type_accuracy": 0.9823008849557522,
+    "true_positives": 113,
+    "false_positives": 1,
+    "false_negatives": 0
+  },
+  "categories": {
+    "activity_emotion": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "cases": 8,
+      "exact": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "animal": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "cases": 7,
+      "exact": 7,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "animal_ood": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "cases": 1,
+      "exact": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "food": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "cases": 9,
+      "exact": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "food_ood": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "cases": 1,
+      "exact": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "game": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "cases": 8,
+      "exact": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "mixed": {
+      "tp": 21,
+      "fp": 0,
+      "fn": 0,
+      "cases": 8,
+      "exact": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "negative": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "cases": 10,
+      "exact": 9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "exact_accuracy": 0.9
+    },
+    "object_item": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "cases": 10,
+      "exact": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "person": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "cases": 8,
+      "exact": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "place_ood": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "cases": 2,
+      "exact": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    },
+    "place_time": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "cases": 8,
+      "exact": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_accuracy": 1.0
+    }
+  },
+  "failures": [
+    {
+      "category": "negative",
+      "text": "please wait a moment",
+      "expected": [],
+      "predicted": [
+        "moment"
+      ],
+      "scores": [
+        {
+          "word": "moment",
+          "type": "OTHER",
+          "score": 0.9986
+        },
+        {
+          "word": "please",
+          "type": "O",
+          "score": 0.0
+        },
+        {
+          "word": "wait",
+          "type": "O",
+          "score": 0.0
+        },
+        {
+          "word": "a",
+          "type": "O",
+          "score": 0.0
+        }
+      ]
+    }
+  ]
+}

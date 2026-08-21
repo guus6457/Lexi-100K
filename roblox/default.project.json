@@ -1,0 +1,33 @@
+{
+  "name": "Lexi-100K",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "LexiAI": {
+        "$path": "src/server/AI"
+      },
+      "KeywordServer": {
+        "$path": "src/server/KeywordServer.server.lua"
+      },
+      "UnitTestRunner": {
+        "$path": "tests/UnitTestRunner.server.lua",
+        "$properties": {
+          "Disabled": true
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "KeywordDemo": {
+          "$path": "src/client/KeywordDemo.client.lua"
+        }
+      }
+    },
+    "ServerStorage": {
+      "UnitTest": {
+        "$path": "tests"
+      }
+    }
+  }
+}
+

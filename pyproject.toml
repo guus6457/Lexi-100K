@@ -1,0 +1,13 @@
+[project]
+name = "lexi-100k"
+version = "0.1.0"
+description = "A tiny keyword-tagging neural network trained in Python and run on Roblox servers in Luau."
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0",
+  "pyarrow>=18.0",
+  "torch>=2.6",
+]
+
+[tool.ruff]
+line-length = 100

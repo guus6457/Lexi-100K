@@ -1,0 +1,27 @@
+{
+  "accuracy": 0.9996986985206604,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "type_accuracy": 0.9989734888076782,
+  "parameters": 404684,
+  "vocabulary_size": 4096,
+  "training_examples": 210000,
+  "validation_examples": 20000,
+  "external_examples": 10000,
+  "labels": [
+    "O",
+    "FOOD",
+    "GAME",
+    "ANIMAL",
+    "PERSON",
+    "PLACE",
+    "TIME",
+    "OBJECT",
+    "ITEM",
+    "ACTIVITY",
+    "EMOTION",
+    "OTHER"
+  ],
+  "seconds": 43.78438975000063
+}

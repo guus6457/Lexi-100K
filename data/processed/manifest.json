@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "seed": 1337,
+  "labels": [
+    "O",
+    "FOOD",
+    "GAME",
+    "ANIMAL",
+    "PERSON",
+    "PLACE",
+    "TIME",
+    "OBJECT",
+    "ITEM",
+    "ACTIVITY",
+    "EMOTION",
+    "OTHER"
+  ],
+  "splits": {
+    "train": 210000,
+    "train_synthetic": 200000,
+    "train_oasst1_weak": 10000,
+    "validation": 20000,
+    "gold": 80
+  },
+  "train_token_labels": {
+    "ACTIVITY": 14821,
+    "ANIMAL": 20247,
+    "EMOTION": 16518,
+    "FOOD": 36595,
+    "GAME": 23945,
+    "ITEM": 20322,
+    "O": 808570,
+    "OBJECT": 31524,
+    "OTHER": 9934,
+    "PERSON": 51060,
+    "PLACE": 34927,
+    "TIME": 31277
+  },
+  "leakage_policy": "gold cases are imported only after train and validation are complete"
+}
