@@ -35,17 +35,31 @@ local CORE_BLUE = Color3.fromHex("#00A2FF")
 local CORE_GREEN = Color3.fromHex("#00E676")
 
 local ENTITY_COLORS: {[string]: Color3} = {
-	PERSON = CORE_BLUE,
 	FOOD = CORE_GREEN,
+	GAME = Color3.fromHex("#FF5C5C"),
+	ANIMAL = Color3.fromHex("#FFD166"),
+	PERSON = CORE_BLUE,
 	PLACE = Color3.fromHex("#FF9F40"),
 	TIME = Color3.fromHex("#B48CFF"),
+	OBJECT = Color3.fromHex("#4DD0E1"),
+	ITEM = Color3.fromHex("#FF7EB6"),
+	ACTIVITY = Color3.fromHex("#A3E635"),
+	EMOTION = Color3.fromHex("#FF6B8A"),
+	OTHER = CORE_MUTED,
 }
 
 local SUPPORTED_TYPES: {[string]: boolean} = {
-	PERSON = true,
 	FOOD = true,
+	GAME = true,
+	ANIMAL = true,
+	PERSON = true,
 	PLACE = true,
 	TIME = true,
+	OBJECT = true,
+	ITEM = true,
+	ACTIVITY = true,
+	EMOTION = true,
+	OTHER = true,
 }
 
 local RANDOM_EXAMPLES = {
@@ -69,31 +83,31 @@ local RANDOM_EXAMPLES = {
 	"Riley walked along the beach this evening",
 	"Taylor arrived in Paris at noon",
 	"Morgan left London at midnight",
-	"Alex is meeting Jamie today",
-	"Casey called Morgan yesterday",
-	"Jordan invited Riley on Friday",
-	"Avery spoke with Quinn this morning",
-	"Charlie found Robin tonight",
-	"Sam and Alex are eating pizza",
-	"Maya brought sushi for Jordan",
-	"Riley shared a burger with Taylor",
-	"Morgan baked cake for Casey",
-	"Jamie ordered tacos with Robin",
-	"We ate pizza in Paris tonight",
-	"Alex found sushi in Tokyo today",
-	"Maya bought cake in London tomorrow",
-	"Sam shared cookies at school yesterday",
-	"Jordan ordered pasta near the airport",
-	"Riley ate an apple at the park",
-	"Taylor brought a sandwich to Amsterdam",
-	"Casey found tacos in Tokyo on Monday",
-	"Morgan bought a burger at the beach",
-	"Avery ate sushi in Paris this afternoon",
-	"Meet Alex in Tokyo tomorrow",
-	"Jamie will bring pizza tonight",
-	"Robin visited London with Casey",
-	"Quinn ordered cake for Friday",
-	"Cameron saw Riley in Amsterdam yesterday",
+	"I played Minecraft after school",
+	"Want to join BedWars tonight",
+	"The Fortnite update looks awesome",
+	"My dog is sleeping",
+	"A fox ran through the park",
+	"The rabbit ate my carrot",
+	"My keyboard stopped working",
+	"I left my camera on the table",
+	"Someone took my bicycle",
+	"I earned a new badge",
+	"Put the potion in your backpack",
+	"The sword and shield are mine",
+	"Coding makes me happy",
+	"We went swimming yesterday",
+	"Racing was exciting",
+	"I feel really confused",
+	"The dark room made me scared",
+	"After running I felt tired",
+	"Alex played Roblox with Riley on Friday",
+	"My dog stole a cookie from Jordan",
+	"Tomorrow Sam will bring the camera",
+	"I lost my ticket near the stadium",
+	"Quinn bought sushi at the mall",
+	"The laptop is inside the backpack",
+	"Please wait a moment",
 	"How are you doing",
 	"Please wait for me",
 	"That sounds really good",
@@ -168,11 +182,15 @@ local function highlightedText(text: string, keywords: {Keyword}): string
 	return table.concat(pieces)
 end
 
-local function KeywordNode(props: {keyword: Keyword, layoutOrder: number}): React.ReactElement
+local function KeywordNode(props: {
+	keyword: Keyword,
+	layoutOrder: number,
+	selected: boolean,
+	onActivated: () -> (),
+}): React.ReactElement
 	local keyword = props.keyword
 	local categoryColor = ENTITY_COLORS[keyword.type]
 	local hovered, setHovered = React.useState(false)
-	local selected, setSelected = React.useState(false)
 	local confidence = math.clamp(math.floor(keyword.typeConfidence * 100 + 0.5), 0, 100)
 
 	local function onStateChanged(state)
@@ -187,12 +205,12 @@ local function KeywordNode(props: {keyword: Keyword, layoutOrder: number}): Reac
 	return React.createElement(View, {
 		LayoutOrder = props.layoutOrder,
 		Size = UDim2.new(0.5, -6, 0, 54),
-		backgroundStyle = colorStyle(categoryColor, if selected then 0.68 elseif hovered then 0.76 else 0.88),
+		backgroundStyle = colorStyle(categoryColor, if props.selected then 0.68 elseif hovered then 0.76 else 0.88),
 		cornerRadius = UDim.new(0, 10),
 		stroke = {
 			Color = categoryColor,
-			Thickness = if hovered or selected then 2 else 1,
-			Transparency = if hovered or selected then 0.05 else 0.45,
+			Thickness = if hovered or props.selected then 2 else 1,
+			Transparency = if hovered or props.selected then 0.05 else 0.45,
 		},
 		padding = {
 			left = UDim.new(0, 12),
@@ -207,9 +225,7 @@ local function KeywordNode(props: {keyword: Keyword, layoutOrder: number}): Reac
 		},
 		selection = { Selectable = true },
 		onStateChanged = onStateChanged,
-		onActivated = function()
-			setSelected(not selected)
-		end,
+		onActivated = props.onActivated,
 		testId = `--lexi-keyword-{string.lower(keyword.type)}`,
 	}, {
 		Word = React.createElement(Text, {
@@ -234,6 +250,7 @@ end
 local function App(): React.ReactElement?
 	local inputText, setInputText = React.useState("Alex ate sushi in Tokyo tonight")
 	local analysis, setAnalysis = React.useState(nil :: Analysis?)
+	local selectedKeyword, setSelectedKeyword = React.useState(nil :: Keyword?)
 	local errorText, setErrorText = React.useState(nil :: string?)
 	local isLoading, setIsLoading = React.useState(false)
 
@@ -250,12 +267,14 @@ local function App(): React.ReactElement?
 		end
 		setInputText(nextText)
 		setAnalysis(nil)
+		setSelectedKeyword(nil)
 		setErrorText(nil)
 	end, { inputText })
 
 	local submit = React.useCallback(function()
 		if isLoading then return end
 		setIsLoading(true)
+		setSelectedKeyword(nil)
 		setErrorText(nil)
 
 		task.spawn(function()
@@ -280,6 +299,10 @@ local function App(): React.ReactElement?
 		keywordNodes[`Keyword_{index}`] = React.createElement(KeywordNode, {
 			keyword = keyword,
 			layoutOrder = index,
+			selected = selectedKeyword == keyword,
+			onActivated = function()
+				setSelectedKeyword(if selectedKeyword == keyword then nil else keyword)
+			end,
 		})
 	end
 
@@ -288,6 +311,17 @@ local function App(): React.ReactElement?
 		resultText = escapeRichText(errorText)
 	elseif analysis then
 		resultText = highlightedText(analysis.text, trackedKeywords)
+		if selectedKeyword then
+			local confidence = math.clamp(math.floor(selectedKeyword.typeConfidence * 100 + 0.5), 0, 100)
+			resultText ..= string.format(
+				'\n<font color="#A7A7A7" size="14">Selected: <b>%s</b>  ·  %s  ·  %d%%  ·  characters %d–%d</font>',
+				escapeRichText(selectedKeyword.word),
+				selectedKeyword.type,
+				confidence,
+				selectedKeyword.start,
+				selectedKeyword.finish
+			)
+		end
 	end
 
 	return React.createElement("ScreenGui", {
@@ -362,7 +396,7 @@ local function App(): React.ReactElement?
 				Subtitle = React.createElement(Text, {
 					LayoutOrder = 2,
 					Size = UDim2.new(1, 0, 0, 20),
-					Text = "Server-side entity intelligence · PERSON / FOOD / PLACE / TIME",
+					Text = "Server-side entity intelligence · 11 entity types",
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextWrapped = true,
 					fontStyle = fontStyle(14),
@@ -436,13 +470,26 @@ local function App(): React.ReactElement?
 					backgroundStyle = colorStyle(CORE_SURFACE, 0.35),
 					cornerRadius = UDim.new(0, 10),
 					padding = 10,
-					layout = if analysis and #trackedKeywords > 0 then {
-						FillDirection = Enum.FillDirection.Horizontal,
-						Padding = UDim.new(0, 10),
-						Wraps = true,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-					} else nil,
-				}, if analysis and #trackedKeywords > 0 then keywordNodes else {
+				}, if analysis and #trackedKeywords > 0 then {
+					Scroll = React.createElement("ScrollingFrame", {
+						Size = UDim2.fromScale(1, 1),
+						AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						BorderSizePixel = 0,
+						CanvasSize = UDim2.fromOffset(0, 0),
+						ScrollBarImageColor3 = CORE_MUTED,
+						ScrollBarImageTransparency = 0.35,
+						ScrollBarThickness = 4,
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+					}, {
+						Grid = React.createElement("UIGridLayout", {
+							CellPadding = UDim2.fromOffset(10, 10),
+							CellSize = UDim2.new(0.5, -7, 0, 54),
+							SortOrder = Enum.SortOrder.LayoutOrder,
+						}),
+						Nodes = React.createElement(React.Fragment, nil, keywordNodes),
+					}),
+				} else {
 					Empty = React.createElement(Empty, {
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.5),

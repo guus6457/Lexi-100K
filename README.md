@@ -77,8 +77,10 @@ The server accepts at most 200 bytes and 32 tokens, rate-limits each player, and
 scores, predicted types, and one-based character offsets. `KeywordDemo` is mounted through
 ReactRoblox and Roblox's uploaded `FoundationProvider` Dark theme. It uses Foundation `View`,
 `Text`, `TextInput`, `Button`, `Badge`, and `Empty` components plus BuilderIcons.
-Its tracked entity nodes are intentionally constrained to `PERSON`, `FOOD`, `PLACE`, and `TIME`;
-each has a semantic color, explicit type, percentage confidence, and interactive focus state.
+Its tracked entity nodes display all model categories: `FOOD`, `GAME`, `ANIMAL`, `PERSON`,
+`PLACE`, `TIME`, `OBJECT`, `ITEM`, `ACTIVITY`, `EMOTION`, and `OTHER`. Each has a semantic
+color, explicit type, percentage confidence, and interactive focus state. Selecting a node shows
+its word, category, confidence, and character span in the analysis panel.
 Ordinary sentences receive the Foundation “No keywords found” state.
 
 The client expects `Foundation`, `React`, `ReactRoblox`, and `BuilderIcons` package aliases under
