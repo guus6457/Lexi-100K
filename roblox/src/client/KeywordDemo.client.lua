@@ -13,6 +13,7 @@ local React = require(Packages:WaitForChild("React"))
 local ReactRoblox = require(Packages:WaitForChild("ReactRoblox"))
 
 local analyzeText = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("AnalyzeText") :: RemoteFunction
+local generateText = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("GenerateText") :: RemoteFunction
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local Badge = Foundation.Badge
@@ -133,6 +134,21 @@ type Keyword = {
 type Analysis = {
 	text: string,
 	keywords: {Keyword},
+}
+
+type Generation = {
+	model: string,
+	execution: string,
+	parameters: number,
+	prompt: string,
+	response: string,
+	seed: number,
+	inferenceMs: number,
+}
+
+type ChatMessage = {
+	role: "user" | "assistant",
+	text: string,
 }
 
 local function colorStyle(color: Color3, transparency: number?): any
@@ -378,6 +394,67 @@ local function AnimatedAnalysisText(props: {text: string, animationKey: string, 
 	})
 end
 
+local function ChatBubble(props: {message: ChatMessage, layoutOrder: number}): React.ReactElement
+	local isUser = props.message.role == "user"
+	local groupRef = React.useRef(nil :: CanvasGroup?)
+
+	React.useEffect(function()
+		local group = groupRef.current
+		if not group then return end
+		group.GroupTransparency = 1
+		group.Position = UDim2.fromOffset(if isUser then 8 else -8, 0)
+		local tween = TweenService:Create(
+			group,
+			TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ GroupTransparency = 0, Position = UDim2.fromOffset(0, 0) }
+		)
+		tween:Play()
+		return function() tween:Cancel() end
+	end, {})
+
+	return React.createElement("CanvasGroup", {
+		LayoutOrder = props.layoutOrder,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ref = groupRef,
+	}, {
+		Bubble = React.createElement("Frame", {
+			AnchorPoint = Vector2.new(if isUser then 1 else 0, 0),
+			Position = UDim2.fromScale(if isUser then 1 else 0, 0),
+			Size = UDim2.new(0.82, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = if isUser then Color3.fromHex("#2855D9") else CORE_SURFACE,
+			BackgroundTransparency = if isUser then 0.08 else 0,
+			BorderSizePixel = 0,
+		}, {
+			Corner = React.createElement("UICorner", { CornerRadius = UDim.new(0, 10) }),
+			Stroke = React.createElement("UIStroke", {
+				Color = if isUser then CORE_BLUE else CORE_BORDER,
+				Transparency = 0.45,
+				Thickness = 1,
+			}),
+			Padding = React.createElement("UIPadding", {
+				PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 9),
+				PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12),
+			}),
+			Content = React.createElement("TextLabel", {
+				Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Font = Enum.Font.BuilderSansMedium,
+				Text = string.format("%s\n%s", if isUser then "YOU" else "LOAFRBX", props.message.text),
+				TextColor3 = CORE_TEXT,
+				TextSize = 14,
+				TextTransparency = 0,
+				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextYAlignment = Enum.TextYAlignment.Top,
+			}),
+		}),
+	})
+end
+
 local function RawResponseModal(props: {rawText: string, onDismiss: () -> ()}): React.ReactElement
 	local overlayRef = React.useRef(nil :: CanvasGroup?)
 	local panelRef = React.useRef(nil :: CanvasGroup?)
@@ -507,8 +584,17 @@ local function RawResponseModal(props: {rawText: string, onDismiss: () -> ()}): 
 end
 
 local function App(): React.ReactElement?
+	local activeTab, setActiveTab = React.useState("entities")
 	local inputText, setInputText = React.useState("Alex ate sushi in Tokyo tonight")
+	local chatInput, setChatInput = React.useState("")
 	local analysis, setAnalysis = React.useState(nil :: Analysis?)
+	local generation, setGeneration = React.useState(nil :: Generation?)
+	local analysisRaw, setAnalysisRaw = React.useState(nil :: any)
+	local generationRaw, setGenerationRaw = React.useState(nil :: any)
+	local chatMessages, setChatMessages = React.useState({
+		{ role = "assistant", text = "hello. i am LoafRBX. say something and i will probably judge it." },
+	} :: {ChatMessage})
+	local chatScrollRef = React.useRef(nil :: ScrollingFrame?)
 	local selectedKeyword, setSelectedKeyword = React.useState(nil :: Keyword?)
 	local rawModalOpen, setRawModalOpen = React.useState(false)
 	local analysisVersion, setAnalysisVersion = React.useState(0)
@@ -516,10 +602,12 @@ local function App(): React.ReactElement?
 		if Workspace.CurrentCamera then Workspace.CurrentCamera.ViewportSize.X else 0
 	)
 	local errorText, setErrorText = React.useState(nil :: string?)
+	local chatError, setChatError = React.useState(nil :: string?)
 	local isLoading, setIsLoading = React.useState(false)
 
 	local trackedKeywords = supportedKeywords(if analysis then analysis.keywords else nil)
 	local entityColumns = if viewportWidth >= 760 then 3 else 2
+	local currentRaw = if activeTab == "chat" then generationRaw else analysisRaw
 
 	React.useEffect(function()
 		local viewportConnection: RBXScriptConnection? = nil
@@ -547,6 +635,15 @@ local function App(): React.ReactElement?
 		end
 	end, {})
 
+	React.useEffect(function()
+		if activeTab ~= "chat" then return end
+		task.defer(function()
+			local scroll = chatScrollRef.current
+			if not scroll then return end
+			scroll.CanvasPosition = Vector2.new(0, math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y))
+		end)
+	end, { activeTab, #chatMessages, isLoading })
+
 	local randomize = React.useCallback(function()
 		local nextText = inputText
 		for _ = 1, 5 do
@@ -558,6 +655,7 @@ local function App(): React.ReactElement?
 		end
 		setInputText(nextText)
 		setAnalysis(nil)
+		setAnalysisRaw(nil)
 		setSelectedKeyword(nil)
 		setRawModalOpen(false)
 		setErrorText(nil)
@@ -567,6 +665,7 @@ local function App(): React.ReactElement?
 		if isLoading then return end
 		setIsLoading(true)
 		setSelectedKeyword(nil)
+		setAnalysisRaw(nil)
 		setErrorText(nil)
 
 		task.spawn(function()
@@ -578,14 +677,60 @@ local function App(): React.ReactElement?
 				setErrorText("The server could not analyze this message.")
 			elseif not result.ok then
 				setAnalysis(nil)
+				setAnalysisRaw(result)
 				setErrorText(`Server response: {tostring(result.error)}`)
 			else
 				setAnalysis(result :: Analysis)
+				setAnalysisRaw(result)
 				setAnalysisVersion(os.clock())
 			end
 			setIsLoading(false)
 		end)
 	end, { inputText, isLoading })
+
+	local askLoaf = React.useCallback(function()
+		if isLoading then return end
+		local prompt = chatInput:match("^%s*(.-)%s*$")
+		if not prompt or prompt == "" then
+			setChatError("Type a message first.")
+			return
+		end
+		setIsLoading(true)
+		setGeneration(nil)
+		setGenerationRaw(nil)
+		setChatError(nil)
+		setChatInput("")
+		setChatMessages(function(previous: {ChatMessage})
+			local nextMessages = table.clone(previous)
+			table.insert(nextMessages, { role = "user", text = prompt })
+			return nextMessages
+		end)
+
+		task.spawn(function()
+			local ok, result = pcall(function()
+				return generateText:InvokeServer(prompt)
+			end)
+			if not ok then
+				setGeneration(nil)
+				setGenerationRaw(nil)
+				setChatError("The server could not generate a reply.")
+			elseif not result.ok then
+				setGeneration(nil)
+				setGenerationRaw(result)
+				setChatError(`Server response: {tostring(result.error)}`)
+			else
+				setGeneration(result :: Generation)
+				setGenerationRaw(result)
+				setChatMessages(function(previous: {ChatMessage})
+					local nextMessages = table.clone(previous)
+					table.insert(nextMessages, { role = "assistant", text = result.response })
+					return nextMessages
+				end)
+				setAnalysisVersion(os.clock())
+			end
+			setIsLoading(false)
+		end)
+	end, { chatInput, isLoading })
 
 	local keywordNodes = {}
 	for index, keyword in ipairs(trackedKeywords) do
@@ -596,6 +741,19 @@ local function App(): React.ReactElement?
 			onActivated = function()
 				setSelectedKeyword(if selectedKeyword == keyword then nil else keyword)
 			end,
+		})
+	end
+	local chatNodes = {}
+	for index, message in ipairs(chatMessages) do
+		chatNodes[`Message_{index}`] = React.createElement(ChatBubble, {
+			message = message,
+			layoutOrder = index,
+		})
+	end
+	if isLoading and activeTab == "chat" then
+		chatNodes.Thinking = React.createElement(ChatBubble, {
+			message = { role = "assistant", text = "thinking on the server…" },
+			layoutOrder = #chatMessages + 1,
 		})
 	end
 
@@ -621,7 +779,7 @@ local function App(): React.ReactElement?
 		analysisVersion,
 		if selectedKeyword then selectedKeyword.word else "none"
 	)
-	local rawResponseText = if analysis then prettyJson(analysis) else "{}"
+	local rawResponseText = if currentRaw then prettyJson(currentRaw) else "{}"
 
 	return React.createElement("ScreenGui", {
 		Name = "LexiDemo",
@@ -641,7 +799,7 @@ local function App(): React.ReactElement?
 				Name = "Panel",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(0.9, 0, 0, 580),
+				Size = UDim2.new(0.9, 0, 0, 650),
 				backgroundStyle = colorStyle(CORE_BACKGROUND, 0.15),
 				cornerRadius = UDim.new(0, 12),
 				stroke = { Color = CORE_BORDER, Thickness = 1, Transparency = 0.15 },
@@ -653,7 +811,7 @@ local function App(): React.ReactElement?
 				},
 				sizeConstraint = {
 					MinSize = Vector2.new(350, 560),
-					MaxSize = Vector2.new(680, 600),
+					MaxSize = Vector2.new(680, 680),
 				},
 				testId = "--lexi-foundation-panel",
 			}, {
@@ -695,135 +853,122 @@ local function App(): React.ReactElement?
 				Subtitle = React.createElement(Text, {
 					LayoutOrder = 2,
 					Size = UDim2.new(1, 0, 0, 20),
-					Text = "Server-side entity intelligence · 11 entity types",
+					Text = "Lexi entities + LoafRBX chat · fully on-server",
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextWrapped = true,
 					fontStyle = fontStyle(14),
 					textStyle = colorStyle(CORE_MUTED),
 				}),
-				Input = React.createElement(TextInput, {
+				Tabs = React.createElement(View, {
 					LayoutOrder = 3,
-					text = inputText,
-					label = "Message",
-					placeholder = "Try: Alex ate sushi in Tokyo tonight",
-					size = InputSize.Large,
-					width = UDim.new(1, 0),
-					isDisabled = isLoading,
-					iconTrailing = {
-						name = BuilderIcons.Icon.TwoArrowsSpinClockwise,
-						onActivated = randomize,
-					},
-					onChanged = setInputText,
-					onReturnPressed = submit,
-					testId = "--lexi-input",
-				}),
-				Analyze = React.createElement(Button, {
-					LayoutOrder = 4,
-					text = if isLoading then "Analyzing on server…" else "Analyze with Lexi",
-					size = InputSize.Large,
-					variant = ButtonVariant.Emphasis,
-					width = UDim.new(1, 0),
-					isDisabled = isLoading,
-					onActivated = submit,
-					testId = "--lexi-analyze",
-				}),
-				AnalysisHeader = React.createElement(View, {
-					LayoutOrder = 5,
-					Size = UDim2.new(1, 0, 0, 32),
-					layout = {
-						FillDirection = Enum.FillDirection.Horizontal,
-						HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween,
-						VerticalAlignment = Enum.VerticalAlignment.Center,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-					},
+					Size = UDim2.new(1, 0, 0, 42),
+					layout = { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8),
+						SortOrder = Enum.SortOrder.LayoutOrder },
 				}, {
-					Label = React.createElement(Text, {
-						LayoutOrder = 1,
-						AutomaticSize = Enum.AutomaticSize.XY,
-						Text = "ANALYSIS",
-						TextXAlignment = Enum.TextXAlignment.Left,
-						fontStyle = fontStyle(12),
-						textStyle = colorStyle(CORE_MUTED),
+					Entities = React.createElement(Button, {
+						LayoutOrder = 1, text = "Entities", size = InputSize.Medium, width = UDim.new(0.5, -4),
+						variant = if activeTab == "entities" then ButtonVariant.Emphasis else nil,
+						onActivated = function() setActiveTab("entities") setRawModalOpen(false) end,
+						testId = "--lexi-tab-entities",
 					}),
-					Raw = React.createElement(Button, {
-						LayoutOrder = 2,
-						text = "View raw response",
-						size = InputSize.Small,
-						width = UDim.new(0, 146),
-						isDisabled = analysis == nil,
-						onActivated = function()
-							setRawModalOpen(true)
-						end,
-						testId = "--lexi-raw-open",
+					Chat = React.createElement(Button, {
+						LayoutOrder = 2, text = "Loaf Chat", size = InputSize.Medium, width = UDim.new(0.5, -4),
+						variant = if activeTab == "chat" then ButtonVariant.Emphasis else nil,
+						onActivated = function() setActiveTab("chat") setRawModalOpen(false) end,
+						testId = "--lexi-tab-chat",
 					}),
 				}),
-				Output = React.createElement(View, {
-					LayoutOrder = 6,
-					Size = UDim2.new(1, 0, 0, 70),
-					backgroundStyle = colorStyle(CORE_SURFACE),
-					cornerRadius = UDim.new(0, 10),
-					stroke = { Color = CORE_BORDER, Thickness = 1, Transparency = 0.3 },
-					padding = { left = UDim.new(0, 14), right = UDim.new(0, 14) },
-				}, {
-					Content = React.createElement(AnimatedAnalysisText, {
-						text = resultText,
-						animationKey = resultAnimationKey,
-						isError = errorText ~= nil,
+				EntityContent = if activeTab == "entities" then React.createElement(React.Fragment, nil, {
+					Input = React.createElement(TextInput, {
+						LayoutOrder = 4, text = inputText, label = "Message",
+						placeholder = "Try: Alex ate sushi in Tokyo tonight", size = InputSize.Large,
+						width = UDim.new(1, 0), isDisabled = isLoading,
+						iconTrailing = { name = BuilderIcons.Icon.TwoArrowsSpinClockwise, onActivated = randomize },
+						onChanged = setInputText, onReturnPressed = submit, testId = "--lexi-input",
 					}),
-				}),
-				EntitiesLabel = React.createElement(Text, {
-					LayoutOrder = 7,
-					Size = UDim2.new(1, 0, 0, 18),
-					Text = if analysis then `ENTITIES  ·  {#trackedKeywords}` else "ENTITIES",
-					TextXAlignment = Enum.TextXAlignment.Left,
-					fontStyle = fontStyle(12),
-					textStyle = colorStyle(CORE_MUTED),
-				}),
-				Entities = React.createElement(View, {
-					LayoutOrder = 8,
-					Size = UDim2.new(1, 0, 0, 140),
-					ClipsDescendants = true,
-					backgroundStyle = colorStyle(CORE_SURFACE, 0.35),
-					cornerRadius = UDim.new(0, 10),
-					padding = 10,
-				}, if analysis and #trackedKeywords > 0 then {
-					Scroll = React.createElement("ScrollingFrame", {
-						Size = UDim2.fromScale(1, 1),
-						AutomaticCanvasSize = Enum.AutomaticSize.Y,
-						BackgroundTransparency = 1,
-						BorderSizePixel = 0,
-						CanvasSize = UDim2.fromOffset(0, 0),
-						ScrollBarImageColor3 = CORE_MUTED,
-						ScrollBarImageTransparency = 0.35,
-						ScrollBarThickness = 3,
-						ScrollingDirection = Enum.ScrollingDirection.Y,
-						VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+					Analyze = React.createElement(Button, {
+						LayoutOrder = 5, text = if isLoading then "Analyzing on server…" else "Find entities",
+						size = InputSize.Large, variant = ButtonVariant.Emphasis, width = UDim.new(1, 0),
+						isDisabled = isLoading, onActivated = submit, testId = "--lexi-analyze",
+					}),
+					AnalysisHeader = React.createElement(View, {
+						LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 32),
+						layout = { FillDirection = Enum.FillDirection.Horizontal,
+							HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween, VerticalAlignment = Enum.VerticalAlignment.Center,
+							SortOrder = Enum.SortOrder.LayoutOrder },
 					}, {
-						Grid = React.createElement("UIGridLayout", {
-							CellPadding = UDim2.fromOffset(10, 10),
-							CellSize = UDim2.new(
-								1 / entityColumns,
-								if entityColumns == 3 then -8 else -7,
-								0,
-								54
-							),
-							SortOrder = Enum.SortOrder.LayoutOrder,
-						}),
-						Nodes = React.createElement(React.Fragment, nil, keywordNodes),
+						Label = React.createElement(Text, { LayoutOrder = 1, Text = "ANALYSIS", AutomaticSize = Enum.AutomaticSize.XY,
+							fontStyle = fontStyle(12), textStyle = colorStyle(CORE_MUTED) }),
+						Raw = React.createElement(Button, { LayoutOrder = 2, text = "View raw response", size = InputSize.Small,
+							width = UDim.new(0, 146), isDisabled = analysisRaw == nil,
+							onActivated = function() setRawModalOpen(true) end, testId = "--lexi-raw-open" }),
 					}),
-				} else {
-					Empty = React.createElement(Empty, {
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromScale(0.5, 0.5),
-						Size = UDim2.new(1, -20, 1, -20),
-						icon = {
-							name = BuilderIcons.Icon.TagSparkle,
-							size = Foundation.Enums.IconSize.Medium,
-						},
-						text = if analysis then "No keywords found" else "No analysis yet",
-						testId = "--lexi-empty",
+					Output = React.createElement(View, {
+						LayoutOrder = 7, Size = UDim2.new(1, 0, 0, 70), backgroundStyle = colorStyle(CORE_SURFACE),
+						cornerRadius = UDim.new(0, 10), stroke = { Color = CORE_BORDER, Thickness = 1, Transparency = 0.3 },
+						padding = { left = UDim.new(0, 14), right = UDim.new(0, 14) },
+					}, { Content = React.createElement(AnimatedAnalysisText, {
+						text = resultText, animationKey = resultAnimationKey, isError = errorText ~= nil,
+					}) }),
+					EntitiesLabel = React.createElement(Text, { LayoutOrder = 8, Size = UDim2.new(1, 0, 0, 18),
+						Text = if analysis then `ENTITIES  ·  {#trackedKeywords}` else "ENTITIES",
+						TextXAlignment = Enum.TextXAlignment.Left, fontStyle = fontStyle(12), textStyle = colorStyle(CORE_MUTED) }),
+					Entities = React.createElement(View, {
+						LayoutOrder = 9, Size = UDim2.new(1, 0, 0, 140), ClipsDescendants = true,
+						backgroundStyle = colorStyle(CORE_SURFACE, 0.35), cornerRadius = UDim.new(0, 10), padding = 10,
+					}, if analysis and #trackedKeywords > 0 then {
+						Scroll = React.createElement("ScrollingFrame", { Size = UDim2.fromScale(1, 1),
+							AutomaticCanvasSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, BorderSizePixel = 0,
+							CanvasSize = UDim2.fromOffset(0, 0), ScrollBarImageColor3 = CORE_MUTED,
+							ScrollBarImageTransparency = 0.35, ScrollBarThickness = 3,
+							ScrollingDirection = Enum.ScrollingDirection.Y, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+						}, { Grid = React.createElement("UIGridLayout", { CellPadding = UDim2.fromOffset(10, 10),
+							CellSize = UDim2.new(1 / entityColumns, if entityColumns == 3 then -8 else -7, 0, 54),
+							SortOrder = Enum.SortOrder.LayoutOrder }),
+							Nodes = React.createElement(React.Fragment, nil, keywordNodes) }),
+					} else { Empty = React.createElement(Empty, { AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -20, 1, -20),
+						icon = { name = BuilderIcons.Icon.TagSparkle, size = Foundation.Enums.IconSize.Medium },
+						text = if analysis then "No keywords found" else "No analysis yet", testId = "--lexi-empty" }) }),
+				}) else nil,
+				ChatContent = if activeTab == "chat" then React.createElement(React.Fragment, nil, {
+					ChatHeader = React.createElement(View, {
+						LayoutOrder = 4, Size = UDim2.new(1, 0, 0, 32),
+						layout = { FillDirection = Enum.FillDirection.Horizontal,
+							HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween, VerticalAlignment = Enum.VerticalAlignment.Center,
+							SortOrder = Enum.SortOrder.LayoutOrder },
+					}, {
+						Label = React.createElement(Text, { LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.XY,
+							Text = if generation then string.format("LOAFRBX  ·  %.1f MS", generation.inferenceMs) else "LOAFRBX CHAT",
+							fontStyle = fontStyle(12), textStyle = colorStyle(CORE_MUTED) }),
+						Raw = React.createElement(Button, { LayoutOrder = 2, text = "View raw response", size = InputSize.Small,
+							width = UDim.new(0, 146), isDisabled = generationRaw == nil,
+							onActivated = function() setRawModalOpen(true) end, testId = "--loaf-raw-open" }),
 					}),
-				}),
+					Transcript = React.createElement("ScrollingFrame", {
+						LayoutOrder = 5, Size = UDim2.new(1, 0, 0, 274), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						CanvasSize = UDim2.fromOffset(0, 0), BackgroundColor3 = CORE_SURFACE,
+						BackgroundTransparency = 0.2, BorderSizePixel = 0, ScrollBarThickness = 3,
+						ScrollBarImageColor3 = CORE_BLUE, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+						ref = chatScrollRef,
+					}, {
+						Corner = React.createElement("UICorner", { CornerRadius = UDim.new(0, 10) }),
+						Padding = React.createElement("UIPadding", { PaddingTop = UDim.new(0, 12),
+							PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }),
+						Layout = React.createElement("UIListLayout", { Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder }),
+						Messages = React.createElement(React.Fragment, nil, chatNodes),
+					}),
+					ChatError = if chatError then React.createElement(Text, { LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 18),
+						Text = chatError, TextXAlignment = Enum.TextXAlignment.Left, fontStyle = fontStyle(12),
+						textStyle = colorStyle(Color3.fromHex("#FF6B6B")) }) else nil,
+					Composer = React.createElement(TextInput, { LayoutOrder = 7, text = chatInput, label = "Message Loaf",
+						placeholder = "Say something to LoafRBX", size = InputSize.Large, width = UDim.new(1, 0),
+						isDisabled = isLoading, onChanged = setChatInput, onReturnPressed = askLoaf, testId = "--loaf-input" }),
+					Send = React.createElement(Button, { LayoutOrder = 8,
+						text = if isLoading then "Thinking on server…" else "Send message", size = InputSize.Large,
+						variant = ButtonVariant.Emphasis, width = UDim.new(1, 0), isDisabled = isLoading,
+						onActivated = askLoaf, testId = "--loaf-send" }),
+				}) else nil,
 			}),
 		}),
 		RawModal = if rawModalOpen then React.createElement(RawResponseModal, {

@@ -6,6 +6,9 @@
       "LexiAI": {
         "$path": "src/server/AI"
       },
+      "LoafAI": {
+        "$path": "src/server/LoafAI"
+      },
       "KeywordServer": {
         "$path": "src/server/KeywordServer.server.lua"
       },
@@ -30,4 +33,3 @@
     }
   }
 }
-

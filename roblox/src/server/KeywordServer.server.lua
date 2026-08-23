@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local KeywordModel = require(script.Parent.LexiAI.KeywordModel)
+local LoafModel = require(script.Parent.LoafAI.LoafModel)
 
 local remotes = ReplicatedStorage:FindFirstChild("Remotes")
 if not remotes then
@@ -19,6 +20,14 @@ if not analyzeText then
 	analyzeText.Parent = remotes
 end
 assert(analyzeText:IsA("RemoteFunction"))
+
+local generateText = remotes:FindFirstChild("GenerateText")
+if not generateText then
+	generateText = Instance.new("RemoteFunction")
+	generateText.Name = "GenerateText"
+	generateText.Parent = remotes
+end
+assert(generateText:IsA("RemoteFunction"))
 
 local RATE = 2
 local CAPACITY = 4
@@ -61,7 +70,42 @@ analyzeText.OnServerInvoke = function(player: Player, text: any)
 	return result
 end
 
+generateText.OnServerInvoke = function(player: Player, text: any)
+	if not consume(player) then
+		return { ok = false, error = "RATE_LIMITED" }
+	end
+	if type(text) ~= "string" or text:match("^%s*$") then
+		return { ok = false, error = "TEXT_REQUIRED" }
+	end
+	if #text > 200 then
+		return { ok = false, error = "TEXT_TOO_LONG" }
+	end
+
+	local seed = math.random(1, 1_000_000_000)
+	local started = os.clock()
+	local ok, response = pcall(LoafModel.generate, text, {
+		seed = seed,
+		maxNewTokens = 24,
+		temperature = 0.6,
+		topK = 40,
+	})
+	local inferenceMs = (os.clock() - started) * 1000
+	if not ok then
+		warn("LoafRBX inference failed: " .. tostring(response))
+		return { ok = false, error = "INFERENCE_FAILED" }
+	end
+	return {
+		ok = true,
+		model = "LoafRBX-1M",
+		execution = "Roblox server",
+		parameters = 759296,
+		prompt = text,
+		response = response,
+		seed = seed,
+		inferenceMs = inferenceMs,
+	}
+end
+
 Players.PlayerRemoving:Connect(function(player)
 	buckets[player] = nil
 end)
-

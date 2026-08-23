@@ -62,12 +62,16 @@ ServerScriptService
 │   ├── Tokenizer
 │   ├── KeywordModel
 │   └── ModelWeights
+├── LoafAI
+│   ├── LoafModel
+│   └── ModelWeights
 ├── KeywordServer
 └── UnitTestRunner (disabled)
 
 ReplicatedStorage
 └── Remotes
-    └── AnalyzeText (created by KeywordServer)
+    ├── AnalyzeText (created by KeywordServer)
+    └── GenerateText (created by KeywordServer)
 
 StarterPlayer/StarterPlayerScripts
 └── KeywordDemo
@@ -87,6 +91,12 @@ color, explicit type, percentage confidence, and interactive focus state. Select
 its word, category, confidence, and character span in the analysis panel. Analysis text and entity
 nodes animate into place, selected nodes use a short scale response, and the developer-only raw
 response button opens the complete server result in a scrollable Foundation modal.
+The interface is divided into dedicated `Entities` and `Loaf Chat` tabs. The chat tab has a
+scrolling conversation transcript, distinct user/assistant bubbles, Enter-to-send, loading and
+error feedback, and persistent history while switching tabs. It is powered by the 759,296-parameter
+LoafRBX GRU. Generated responses, seed, inference time, execution location, and model metadata are
+returned by `GenerateText` and remain available through the raw-response modal. Generation performs
+no HTTP request and runs entirely inside the Roblox server.
 Adjacent same-type predictions are merged into complete spans such as `New York`; raw `tokens`
 remain available for inspection. Python and Luau also normalize curly apostrophes identically.
 Ordinary sentences receive the Foundation “No keywords found” state.
