@@ -5,3 +5,4 @@ __pycache__/
 artifacts/*.pt
 data/cache/
 data/processed/*.jsonl
+data/raw/*.parquet

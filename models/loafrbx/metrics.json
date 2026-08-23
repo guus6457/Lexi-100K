@@ -1,0 +1,17 @@
+{
+  "parameters": 759296,
+  "device": "mps",
+  "epochs": 4,
+  "validation_loss": 2.2834565708305794,
+  "validation_perplexity": 9.810532670516091,
+  "test_loss": 2.271722715442066,
+  "test_perplexity": 9.696090038590135,
+  "seconds": 41.242753875001654,
+  "config": {
+    "vocab_size": 2048,
+    "embedding_dim": 96,
+    "hidden_dim": 192,
+    "num_layers": 1,
+    "max_tokens": 64
+  }
+}

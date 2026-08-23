@@ -54,6 +54,23 @@ Unrepresented slang, other languages, unusual spelling, and concepts outside the
 can still fail. Add reviewed real player-language examples before using Lexi as a broad production
 NLP system.
 
+## Train and inspect LoafRBX
+
+The repository also includes the complete generator training pipeline and its actual checkpoint:
+
+```sh
+# Save the loaflm-sft-60k parquet as data/raw/loaflm-sft-60k.parquet first.
+python3 -m loafrbx.train
+python3 -m loafrbx.generate "tell me a joke"
+python3 -m loafrbx.benchmark
+python3 -m loafrbx.export_luau
+```
+
+`models/loafrbx/model.pt` is the 2.9 MB full-precision PyTorch checkpoint. Training writes its
+metrics, vocabulary, and split manifest beside it. Export writes the 1.03 MB int8 Roblox payload to
+`roblox/src/server/LoafAI/ModelWeights.lua`. See the
+[LoafRBX checkpoint card](models/loafrbx/README.md) for architecture, benchmark, checksum, and scope.
+
 ## Roblox layout
 
 ```text

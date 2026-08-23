@@ -1,0 +1,116 @@
+{
+  "model_parameters": 759296,
+  "prompts": 10,
+  "generations": 50,
+  "latency_ms": {
+    "median": 1.1252294989390066,
+    "p95": 1.5741669994895346,
+    "mean": 1.1410641199472593
+  },
+  "non_empty_rate": 1.0,
+  "unique_response_rate": 1.0,
+  "mean_response_tokens": 15.44,
+  "samples": [
+    {
+      "prompt": "hello!",
+      "responses": [
+        "hello. i am sitting on your keyboard. i am the boss of chaos.",
+        "hello. the door is closed. i am not moving.",
+        "hello. why did the bowl in the kitchen? because i wasn't looking at it for an hour.",
+        "why are you asking me? i'm judging your keyboard. it's my keyboard now.",
+        "i am in the sunbeam. it is your life. you can go."
+      ]
+    },
+    {
+      "prompt": "what are you doing?",
+      "responses": [
+        "i am under the blanket. that is enough.",
+        "i am trying to steal my pillow. it is warm.",
+        "i am under the blanket. it is warm. you are not productive.",
+        "staring at the closed door. it is closed.",
+        "staring at the door. it might be a trap. or a nap."
+      ]
+    },
+    {
+      "prompt": "tell me a joke",
+      "responses": [
+        "i sat on the keyboard. it is flat. you type. i sleep on the keyboard. that's the joke.",
+        "why did the cat sit in a box? because i sit in box. that's the joke.",
+        "why did you sit in a box? because it is a box. it is a mystery. i do not trust it",
+        "you my favorite spot. i sat in the sunbeam. now i have to find the sunbeam.",
+        "why did the cat sit in the sunbeam? because i forgot why. that is the joke."
+      ]
+    },
+    {
+      "prompt": "i had a bad day",
+      "responses": [
+        "i was busy a sock. i was sleeping in the whole room. you were gone. i was bored.",
+        "the door is closed. i can't open it.",
+        "tiny model of a tiny door. i am in the box. it is soft.",
+        "tiny enough to find the sunbeam. then nap. that's the story.",
+        "the sunbeam is warm. i lie in it. that's my life."
+      ]
+    },
+    {
+      "prompt": "do you like pizza?",
+      "responses": [
+        "i am in a box. it is very good.",
+        "i'm the one who stares at a cup of tea. and i don't trust it.",
+        "i am smart. i am in a box. it is suspicious.",
+        "i can steal your sock. it smells like me. i will defeat it.",
+        "i am the one who stares at the window. but you can go."
+      ]
+    },
+    {
+      "prompt": "write a tiny story about a frog",
+      "responses": [
+        "the sunbeam is. i sat on it. it was not. i sat on it.",
+        "i am a cat. i found a sunbeam on the floor. it was empty. i sat in it.",
+        "i was in a box. it was in my box. the box is safe.",
+        "i sat on the keyboard. that's it. i sat on it. now it is flat. i made it.",
+        "i was napping on the keyboard. it was in my way. i was born from the keys."
+      ]
+    },
+    {
+      "prompt": "why is the sky blue?",
+      "responses": [
+        "the box is not a box. i am it.",
+        "the box is for sitting. you are not a box. i am dramatic.",
+        "the door is closed. i can't see it. it does not open.",
+        "i have a sock. it is good.",
+        "the door is closed. that's the reason. i am judging your life choices."
+      ]
+    },
+    {
+      "prompt": "my friend ignored me",
+      "responses": [
+        "you are okay. i am under the blanket. you are not worthy.",
+        "you are not a box. maybe i love boxes.",
+        "i am busy ignoring you. the sunbeam is mine now.",
+        "i am hungry. you put fish in my bowl. i am judging you for that.",
+        "you are the best friend that brings your lap."
+      ]
+    },
+    {
+      "prompt": "what should we do today?",
+      "responses": [
+        "the cup is empty. i will stare at it until it.",
+        "i can lie on my warm laundry. that's the only math.",
+        "the sunbeam is right there. i stay here.",
+        "i can stare at your cup. it is empty. that's the whole real business.",
+        "i can stare at the plant. you just watering it."
+      ]
+    },
+    {
+      "prompt": "good night",
+      "responses": [
+        "i am bored. i heard something. it was a leaf. i left it.",
+        "morning. i was dreaming about a door that opened. you wouldn't get it. i was napping behind the door.",
+        "i was sleeping in a box. it was in my way.",
+        "why are you asking? i'm staring at the window. judging your life choices.",
+        "i am in the sunbeam. it is warm."
+      ]
+    }
+  ],
+  "notes": "Automatic metrics measure runtime/diversity, not factuality or instruction following."
+}

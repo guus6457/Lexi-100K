@@ -1,0 +1,17 @@
+{
+  "format": "LoafRBX-int8-v1",
+  "parameters": 759296,
+  "payload_bytes": 1031102,
+  "max_tensor_error": 0.018587470054626465,
+  "tensor_error": {
+    "embedding.weight": 0.018587470054626465,
+    "gru.weight_ih_l0": 0.001850837841629982,
+    "gru.weight_hh_l0": 0.0030403882265090942,
+    "gru.bias_ih_l0": 0.0018933862447738647,
+    "gru.bias_hh_l0": 0.001975826919078827,
+    "norm.weight": 0.00670933723449707,
+    "norm.bias": 0.0007703080773353577,
+    "output.weight": 0.002874813973903656,
+    "output.bias": 0.001473698765039444
+  }
+}

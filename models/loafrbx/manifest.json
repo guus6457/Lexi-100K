@@ -1,0 +1,14 @@
+{
+  "splits": {
+    "train": 54410,
+    "validation": 3028,
+    "test": 3062
+  },
+  "unique_prompts": {
+    "train": 49872,
+    "validation": 2774,
+    "test": 2823
+  },
+  "vocabulary_size": 2048,
+  "split_method": "sha256(normalized user turns), 90/5/5"
+}
